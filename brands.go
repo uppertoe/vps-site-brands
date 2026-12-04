@@ -1,0 +1,77 @@
+// Package brands holds each organisation's brand pack: its colours, heading
+// font, header motif, logo and icon. Static sites import the repository as a
+// Hugo module; apps built with vps-app-kit import this package and serve
+// Files() under one path.
+//
+// A pack is a folder under brands/ with brand.yaml, brand.css, logo.svg,
+// logo-on-band.svg and icon.svg. status/status.css fixes the important and
+// emergency colours for every pack, so that no palette can make an
+// emergency look routine.
+package brands
+
+import (
+	"embed"
+	"fmt"
+	"io/fs"
+	"path"
+	"regexp"
+	"sort"
+
+	"gopkg.in/yaml.v3"
+)
+
+//go:embed brands status
+var files embed.FS
+
+// Info is a pack's brand.yaml.
+type Info struct {
+	Name           string   `yaml:"name"`
+	Organisation   string   `yaml:"organisation"`
+	ShortName      string   `yaml:"short_name"`
+	Motif          string   `yaml:"motif"`
+	HeadingFont    string   `yaml:"heading_font"`
+	SectionColours []string `yaml:"section_colours"`
+	LineColours    []string `yaml:"line_colours"`
+}
+
+// Required lists the files every pack holds.
+var Required = []string{"brand.yaml", "brand.css", "logo.svg", "logo-on-band.svg", "icon.svg"}
+
+var nameRe = regexp.MustCompile(`^[a-z][a-z0-9-]*$`)
+
+// Names lists the packs, in order.
+func Names() []string {
+	entries, _ := fs.ReadDir(files, "brands")
+	var out []string
+	for _, e := range entries {
+		if e.IsDir() && e.Name() != "fonts" {
+			out = append(out, e.Name())
+		}
+	}
+	sort.Strings(out)
+	return out
+}
+
+// Load reads a pack's brand.yaml. An unknown name is an error, so a typo in
+// an app's settings stops it at start rather than showing the neutral pack.
+func Load(name string) (Info, error) {
+	if !nameRe.MatchString(name) || name == "fonts" {
+		return Info{}, fmt.Errorf("brands: %q is not a pack name", name)
+	}
+	b, err := fs.ReadFile(files, path.Join("brands", name, "brand.yaml"))
+	if err != nil {
+		return Info{}, fmt.Errorf("brands: no pack named %q (have %v)", name, Names())
+	}
+	var i Info
+	if err := yaml.Unmarshal(b, &i); err != nil {
+		return Info{}, fmt.Errorf("brands: %s/brand.yaml: %w", name, err)
+	}
+	if i.Name != name {
+		return Info{}, fmt.Errorf("brands: %s/brand.yaml names itself %q", name, i.Name)
+	}
+	return i, nil
+}
+
+// Files holds brands/<name>/…, brands/fonts/… and status/status.css. Serve
+// it under one path, so that each brand.css finds ../fonts/fonts.css.
+func Files() fs.FS { return files }
