@@ -1,7 +1,8 @@
-// Package brands holds each organisation's brand pack: its colours, heading
-// font, header motif, logo and icon. Static sites import the repository as a
-// Hugo module; apps built with vps-app-kit import this package and serve
-// Files() under one path.
+// Package brands holds the kit's brand packs (neutral and a fictional
+// example), the self-hosted fonts every pack uses, and the status colours.
+// Static sites import the repository as a Hugo module; apps read the fonts
+// through Files(). An organisation's own pack lives in a repository of its
+// own and meets the contract in CONTRACT.md, which package contract checks.
 //
 // A pack is a folder under brands/ with brand.yaml, brand.css, logo.svg,
 // logo-on-band.svg and icon.svg. status/status.css fixes the important and
