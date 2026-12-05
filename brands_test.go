@@ -117,7 +117,8 @@ func TestPacks(t *testing.T) {
 			}
 		}
 		for _, c := range info.SectionColours {
-			// Section colours are bars and borders: 3:1 against white.
+			// Section colours are bars and borders, never text. The floor is 1.6:1
+			// against white, not WCAG's 3:1: RCH's #fdb913 is about 1.8:1.
 			if r := contrast(c, "#ffffff"); r < 1.6 {
 				t.Errorf("%s: section colour %s is %.2f:1 against white; too faint even as a bar", name, c, r)
 			}

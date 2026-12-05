@@ -24,8 +24,13 @@ with that organisation's permission, as `logo.svg` (on a light ground),
 - **Static site:** set `brand: rch` in `site.yaml`. The site imports this
   repository as a Hugo module, vendored under `_vendor/`, so the build
   server needs neither Go nor the network.
-- **App:** set `brand: rch` in `app.yaml`. The app imports
-  `github.com/uppertoe/vps-site-brands` and serves `brands.Files()`.
+- **App:** set `pack: rch` in `brand/brand.yaml` and run `make generate`.
+  The app imports `github.com/uppertoe/vps-site-brands`, and `make generate`
+  reads the pack's colours and heading font through `brands.Files()`, then
+  writes the app's `brand/brand.css` and copies the font beside it.
+
+A site or app shows the dark colours only when it sets `data-brand-dark` on
+`:root`. Without that attribute, a pack stays light on every device.
 
 Renovate opens a pull request in each site and app when this repository
 publishes a new tag.
@@ -44,4 +49,7 @@ publishes a new tag.
 ## Adding a pack
 
 Copy `brands/neutral/` to `brands/<name>/`, change `name:` in its
-`brand.yaml`, set the colours in `brand.css`, and run `make check`.
+`brand.yaml`, and set the colours in `brand.css`. The neutral pack uses
+system fonts, so the copied `brand.css` has no font import: add
+`@import url("../fonts/fonts.css");` at the top, as `brands/rch/brand.css`
+does, or the new pack falls back to system fonts. Then run `make check`.
