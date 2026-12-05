@@ -8,7 +8,8 @@ lastmod: 2026-12-05
 ## The files
 
 Each pack is a folder named after the pack, and every pack holds the same
-five files. The repository's tests fail if any of them is missing.
+five files, whether it sits in the kit's repository or in an organisation's
+own. The contract's checks fail if any of them is missing.
 
 | File | What it holds |
 |---|---|
@@ -40,8 +41,8 @@ each section of a site. They are never used as the colour of text.
 The colours for important notices, emergencies and confirmations are not part of
 any pack. They sit in one shared file, `status/status.css`, which is the same
 for every organisation. No organisation's palette can therefore make an
-emergency look routine, and a reader who moves between hospitals' sites sees
-an emergency in the same colours on each.
+emergency look routine, and a reader who moves between organisations' sites
+sees an emergency in the same colours on each.
 
 ## The fonts
 
@@ -52,12 +53,16 @@ repository's list of fonts records where each file came from, its version
 and its checksum, and the tests fail if a font file no longer matches the
 checksum recorded for it.
 
-The neutral pack uses the device's own fonts and needs no font files.
+The fonts stay in vps-site-brands even for a pack kept elsewhere, and a
+pack's heading font is one of them. The neutral pack uses the device's own
+fonts and needs no font files.
 
 ## The rules
 
-The repository's tests check every pack whenever a change is proposed or
-merged, and the check fails on any change that breaks a rule.
+The `contract` package in vps-site-brands checks a pack against these
+rules. The kit's tests run it on the kit's packs, and an organisation's pack
+repository runs it from a test of its own. `CONTRACT.md` lists the rules in
+full.
 
 - Every pair of text and background colours keeps a contrast ratio of at
   least 4.5 to 1, in light and in dark.
@@ -67,4 +72,10 @@ merged, and the check fails on any change that breaks a rule.
 - Every section colour and line colour in `brand.yaml` is written as a
   six-digit hex code in lower case.
 - A pack's `brand.css` names the heading font that its `brand.yaml` declares.
-- The pack's name in `brand.yaml` matches its folder.
+- The pack's name in `brand.yaml` matches its folder, and is not the name
+  of a pack in the kit.
+- The dark colours apply only on a site or app that asks for them.
+- `brand.css` loads nothing from another site and never sets a status
+  colour.
+- The logos and the icon are plain drawings, with no script and no link to
+  another file or site.

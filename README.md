@@ -1,55 +1,55 @@
 # Site and app brand packs
 
-Each organisation's colours, heading font, header motif, logo and icon,
-shared by the static sites (vps-static-site-template) and the apps
-(vps-app-template). A site or app picks a pack by name, so a change here
-reaches each of them at its next update.
+A brand pack holds an organisation's colours, heading font, header motif,
+logo and icon, shared by its static sites (vps-static-site-template) and
+its apps (vps-app-template). This repository holds the kit's two packs, the
+self-hosted fonts and the status colours. An organisation keeps its own pack
+in a repository of its own, which meets the contract in
+[CONTRACT.md](CONTRACT.md).
 
 | Pack | Organisation | Header motif | Headings |
 |---|---|---|---|
-| `rch` | The Royal Children's Hospital Melbourne | pinstripes, four-colour line | Figtree |
-| `mch` | Monash Children's Hospital | dots | Public Sans |
-| `neutral` | none: the default until a pack is chosen | plain | system fonts |
+| `neutral` | None: the default until a site or app names another pack | plain | system fonts |
+| `example` | Example Organisation, a fictional organisation to copy from | pinstripes, three-colour line | Figtree |
 
 Body text in every pack is Atkinson Hyperlegible Next.
 
-## Logos
+## Naming a pack
 
-The logos here are placeholders. An organisation's own logo goes in only
-with that organisation's permission, as `logo.svg` (on a light ground),
-`logo-on-band.svg` (on the header band) and `icon.svg` (square).
+A site or app names a pack with two settings: the pack's name, and the Go
+module that holds it. The kit's packs come from
+`github.com/uppertoe/vps-site-brands`; an organisation's pack comes from its
+own repository, such as `github.com/your-org/site-brand`.
 
-## Using a pack
-
-- **Static site:** set `brand: rch` in `site.yaml`. The site imports this
-  repository as a Hugo module, vendored under `_vendor/`, so the build
-  server needs neither Go nor the network.
-- **App:** set `pack: rch` in `brand/brand.yaml` and run `make generate`.
-  The app imports `github.com/uppertoe/vps-site-brands`, and `make generate`
-  reads the pack's colours and heading font through `brands.Files()`, then
-  writes the app's `brand/brand.css` and copies the font beside it.
+- **Static site:** `brand:` in `site.yaml` names the pack and its module.
+  `make access` adds the module to `hugo.toml`, and `make brands` copies it
+  into `_vendor/`, so the build server needs neither Go nor the network.
+- **App:** `pack:` in `brand/brand.yaml` names the pack, its module and the
+  release to copy. `make pack` copies the pack into `brand/pack/`, and
+  `make generate` writes the app's `brand/brand.css` from it, so the app's
+  builds need neither the network nor access to the pack's repository.
 
 A site or app shows the dark colours only when it sets `data-brand-dark` on
 `:root`. Without that attribute, a pack stays light on every device.
 
-Renovate opens a pull request in each site and app when this repository
-publishes a new tag.
+## Adding an organisation's pack
+
+Follow [CONTRACT.md](CONTRACT.md): copy `brands/example/` into a new
+repository, set the colours and logos, and run the contract test. The pack
+needs no change to this repository. An organisation's real logo goes in
+only with that organisation's permission.
 
 ## Rules
 
+`make check` runs the same checks on the kit's packs as `contract.Module`
+runs on an organisation's own.
+
 - Every text colour keeps a contrast ratio of at least 4.5:1 against the
-  background it sits on, in light and in dark. `make check` measures each
-  pair.
+  background it sits on, in light and in dark.
+- Each section colour keeps at least 1.6:1 against white.
 - `status/status.css` fixes the important and emergency colours for every
   pack. A pack never sets them.
 - One motif per pack, on the header band only. The page itself stays plain.
 - Fonts are self-hosted and listed in `VENDOR.md`; nothing loads from
-  another site.
-
-## Adding a pack
-
-Copy `brands/neutral/` to `brands/<name>/`, change `name:` in its
-`brand.yaml`, and set the colours in `brand.css`. The neutral pack uses
-system fonts, so the copied `brand.css` has no font import: add
-`@import url("../fonts/fonts.css");` at the top, as `brands/rch/brand.css`
-does, or the new pack falls back to system fonts. Then run `make check`.
+  another site. A new heading font goes into this repository, with its
+  licence, before a pack can name it.
