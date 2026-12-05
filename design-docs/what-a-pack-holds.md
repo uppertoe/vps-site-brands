@@ -1,0 +1,70 @@
+---
+title: What a pack holds
+summary: The five files in every pack, the colours they set, the shared status colours and fonts, and the checks every pack must pass.
+weight: 1
+lastmod: 2026-12-05
+---
+
+## The files
+
+Each pack is a folder named after the pack, and every pack holds the same
+five files. The repository's tests fail if any of them is missing.
+
+| File | What it holds |
+|---|---|
+| `brand.yaml` | The pack's name, the organisation's full and short names, the header motif, the heading font, the colours a site may give its sections, and the colours of the line beneath the header |
+| `brand.css` | The pack's colours and fonts as named style settings, for light and for dark |
+| `logo.svg` | The logo for a light background |
+| `logo-on-band.svg` | The logo for the coloured header band |
+| `icon.svg` | A square icon |
+
+## The colours
+
+A pack's `brand.css` sets the same list of named colours in every pack, so
+that a site or app can use the names without knowing which pack it has. The
+named colours cover the page background and the surface of cards, the text
+and the quieter muted text, the accent used for links and buttons, the
+header band and a deeper shade of it, the footer, a highlight, a pale tint of
+the accent, the line beneath the header, the motif drawn on the band, and a
+soft wash behind the home page's opening panel.
+
+Each pack also sets darker versions of these colours for a device in dark
+mode. A site or app turns them on only if it has chosen to follow the
+device into dark mode.
+
+The section colours in `brand.yaml` are used for bars and borders that mark
+each section of a site. They are never used as the colour of text.
+
+## The status colours
+
+The colours for important notices, emergencies and confirmations are not part of
+any pack. They sit in one shared file, `status/status.css`, which is the same
+for every organisation. No organisation's palette can therefore make an
+emergency look routine, and a reader who moves between hospitals' sites sees
+an emergency in the same colours on each.
+
+## The fonts
+
+The fonts are stored in the repository and served by each site and app
+itself, so that no page loads anything from another website. Every font is
+under the SIL Open Font License, and each licence sits beside its font. The
+repository's list of fonts records where each file came from, its version
+and its checksum, and the tests fail if a font file no longer matches the
+checksum recorded for it.
+
+The neutral pack uses the device's own fonts and needs no font files.
+
+## The rules
+
+The repository's tests check every pack whenever a change is proposed or
+merged, and the check fails on any change that breaks a rule.
+
+- Every pair of text and background colours keeps a contrast ratio of at
+  least 4.5 to 1, in light and in dark.
+- The status colours keep the same contrast against their own tints.
+- Each pack has exactly one motif, which is pinstripes, dots or plain. The
+  motif appears on the header band only, and the page itself stays plain.
+- Every section colour and line colour in `brand.yaml` is written as a
+  six-digit hex code in lower case.
+- A pack's `brand.css` names the heading font that its `brand.yaml` declares.
+- The pack's name in `brand.yaml` matches its folder.
