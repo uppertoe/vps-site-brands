@@ -29,12 +29,16 @@ what to change. Once the test passes, the author tags a release such as
 
 ## Fonts
 
-A pack's heading font is one that vps-site-brands serves: Figtree, Public
-Sans or Atkinson Hyperlegible Next. A pack may also leave the heading font
-empty and use the device's own fonts. A new font goes into vps-site-brands
-only with its open licence beside it and its source, version and checksum
-recorded in the list of fonts, and a pack can name it after the next
-release.
+A pack's heading font is one that vps-site-brands serves (Figtree, Public
+Sans or Atkinson Hyperlegible Next), or one that the pack ships itself. A
+pack may also leave the heading font empty and use the device's own fonts.
+
+A pack that ships a font keeps it in its own `fonts/` folder as a WOFF2
+file, with the font's licence beside it and an `@font-face` rule for it in
+`brand.css`. The contract's test refuses a font without its licence, a file
+that is not WOFF2, a font over 300 KB, and a rule that points anywhere but
+the pack's own folder. A site and an app each serve the font from their
+own address, so the font never loads from another site.
 
 ## Logos
 

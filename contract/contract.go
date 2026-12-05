@@ -110,6 +110,18 @@ var Reserved = []string{"fonts", "status"}
 // maxSVG is the largest logo or icon a pack may hold, in bytes.
 const maxSVG = 100 << 10
 
+// FontDir is the folder in a pack that holds the pack's own fonts, beside
+// brand.css. MaxFont caps each font file and MaxFonts all of them, in
+// bytes: a Latin subset of a variable font is well under the first.
+const (
+	FontDir  = "fonts"
+	MaxFont  = 300 << 10
+	MaxFonts = 1 << 20
+)
+
+// woff2Magic opens every WOFF2 file.
+var woff2Magic = []byte("wOF2")
+
 var (
 	nameRe    = regexp.MustCompile(`^[a-z][a-z0-9-]{0,31}$`)
 	hexRe     = regexp.MustCompile(`^#[0-9a-f]{6}$`)
@@ -120,7 +132,67 @@ var (
 	svgBadRe  = regexp.MustCompile(`(?i)<script|<foreignobject|\son[a-z]+\s*=|javascript:|<!entity`)
 	svgHrefRe = regexp.MustCompile(`(?i)(xlink:)?href\s*=\s*["']([^"']*)["']`)
 	viewBoxRe = regexp.MustCompile(`viewBox="\s*0\s+0\s+([0-9.]+)\s+([0-9.]+)\s*"`)
+	faceRe    = regexp.MustCompile(`(?s)@font-face\s*\{([^}]*)\}`)
+	familyRe  = regexp.MustCompile(`font-family:\s*"([^"]+)"`)
+	faceURLRe = regexp.MustCompile(`url\(\s*(["']?)([^"')]*)(["']?)\s*\)`)
+	weightRe  = regexp.MustCompile(`font-weight:\s*([0-9]+(?:\s+[0-9]+)?)\s*;`)
+	styleRe   = regexp.MustCompile(`font-style:\s*([a-z]+)\s*;`)
+	fontURLRe = regexp.MustCompile(`^fonts/[A-Za-z0-9][A-Za-z0-9._-]*\.woff2$`)
+	fontFile  = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]*\.(woff2|txt)$`)
+	familyOK  = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9 -]{0,39}$`)
 )
+
+// FontFace is one @font-face rule in a pack's brand.css, for a font the
+// pack ships in its fonts folder.
+type FontFace struct {
+	Family string
+	// File is the font's path in the pack, such as fonts/acme-sans.woff2.
+	File   string
+	Weight string
+	Style  string
+}
+
+// FontFaces reads the @font-face rules in a pack's brand.css. A rule whose
+// src is not one relative url() keeps an empty File; the contract refuses
+// it.
+func FontFaces(css string) []FontFace {
+	var out []FontFace
+	for _, m := range faceRe.FindAllStringSubmatch(stripComments(css), -1) {
+		f := FontFace{Weight: "400", Style: "normal"}
+		if x := familyRe.FindStringSubmatch(m[1]); x != nil {
+			f.Family = x[1]
+		}
+		if urls := faceURLRe.FindAllStringSubmatch(m[1], -1); len(urls) == 1 {
+			f.File = urls[0][2]
+		}
+		if x := weightRe.FindStringSubmatch(m[1]); x != nil {
+			f.Weight = strings.Join(strings.Fields(x[1]), " ")
+		}
+		if x := styleRe.FindStringSubmatch(m[1]); x != nil {
+			f.Style = x[1]
+		}
+		out = append(out, f)
+	}
+	return out
+}
+
+// FontLicences are the names a pack's licence file for a family may take,
+// in its fonts folder: OFL-<family>.txt or LICENSE-<family>.txt, with the
+// family in lower case and its spaces as hyphens.
+func FontLicences(family string) []string {
+	slug := strings.ReplaceAll(strings.ToLower(strings.TrimSpace(family)), " ", "-")
+	return []string{"OFL-" + slug + ".txt", "LICENSE-" + slug + ".txt"}
+}
+
+// FontLicence is the licence file a pack holds for a family, or "".
+func FontLicence(fsys fs.FS, family string) string {
+	for _, n := range FontLicences(family) {
+		if b, err := fs.ReadFile(fsys, path.Join(FontDir, n)); err == nil && len(bytes.TrimSpace(b)) > 0 {
+			return path.Join(FontDir, n)
+		}
+	}
+	return ""
+}
 
 // HeadingFonts lists the font families the kit serves, from its own
 // fonts.css. A pack's heading_font is one of them, or empty for the
@@ -276,8 +348,20 @@ func Pack(fsys fs.FS, name string) []Problem {
 		}
 	}
 
+	var faces []FontFace
 	if b, err := fs.ReadFile(fsys, "brand.css"); err == nil {
 		p = append(p, checkCSS(string(b), info, name)...)
+		faces = FontFaces(string(b))
+	}
+	p = append(p, checkFonts(fsys, faces, name)...)
+	if info.HeadingFont != "" {
+		own := false
+		for _, f := range faces {
+			own = own || f.Family == info.HeadingFont
+		}
+		if !own && !contains(HeadingFonts(), info.HeadingFont) {
+			add("brand.yaml", "heading_font is %q, which neither vps-site-brands nor this pack serves. Use one of %s, add the font to the pack's fonts folder with an @font-face rule in brand.css, or leave it empty for the device's own fonts.", info.HeadingFont, strings.Join(HeadingFonts(), ", "))
+		}
 	}
 
 	for _, f := range []string{"logo.svg", "logo-on-band.svg", "icon.svg"} {
@@ -305,9 +389,6 @@ func checkInfo(info brands.Info, name string) []Problem {
 	}
 	if !contains(Motifs, info.Motif) {
 		add("motif is %q. It must be one of %s.", info.Motif, strings.Join(Motifs, ", "))
-	}
-	if info.HeadingFont != "" && !contains(HeadingFonts(), info.HeadingFont) {
-		add("heading_font is %q, which vps-site-brands does not serve. Use one of %s, or leave it empty for the device's own fonts.", info.HeadingFont, strings.Join(HeadingFonts(), ", "))
 	}
 	if len(info.SectionColours) == 0 {
 		add("section_colours is empty. List at least three colours, in the order sections take them.")
@@ -380,9 +461,12 @@ func checkCSS(css string, info brands.Info, name string) []Problem {
 			add("holds %s. The only import allowed is %s; a pack loads nothing from another site.", imp, FontImport)
 		}
 	}
-	rest := strings.ReplaceAll(css, FontImport, "")
+	rest := faceRe.ReplaceAllString(stripComments(strings.ReplaceAll(css, FontImport, "")), "")
 	if urlRe.MatchString(rest) {
-		add("holds url(…). A pack refers to no file and no other site; logos are the pack's SVG files and fonts come from vps-site-brands.")
+		add("holds url(…) outside an @font-face rule. A pack refers to no other file and no other site; logos are the pack's SVG files.")
+	}
+	if light, _, _ := strings.Cut(css, DarkQuery); len(faceRe.FindAllString(light, -1)) != len(faceRe.FindAllString(css, -1)) {
+		add("has an @font-face rule inside the dark block. Put every @font-face rule before it.")
 	}
 	if extRefRe.MatchString(stripComments(rest)) {
 		add("refers to another site. A pack loads nothing from another site.")
@@ -435,6 +519,78 @@ func checkCSS(css string, info brands.Info, name string) []Problem {
 	}
 	if len(info.SectionColours) > 0 && others < 2 {
 		p = append(p, Problem{Pack: name, File: "brand.yaml", Message: "section_colours needs at least two colours besides --brand-accent and --brand-highlight, which an app uses for its accents."})
+	}
+	return p
+}
+
+// checkFonts checks the pack's own fonts: each @font-face rule names one
+// font file in the fonts folder, every file there is used, each family
+// has its licence, and each file is a WOFF2 file within the size cap.
+func checkFonts(fsys fs.FS, faces []FontFace, name string) []Problem {
+	var p []Problem
+	add := func(file, format string, a ...any) {
+		p = append(p, Problem{Pack: name, File: file, Message: fmt.Sprintf(format, a...)})
+	}
+	used := map[string]bool{}
+	families := map[string]bool{}
+	kit := HeadingFonts()
+	for _, f := range faces {
+		switch {
+		case f.Family == "":
+			add("brand.css", "has an @font-face rule without font-family \"…\".")
+			continue
+		case !familyOK.MatchString(f.Family):
+			add("brand.css", "font-family %q must be letters, digits, spaces and hyphens, at most 40 characters.", f.Family)
+		case contains(kit, f.Family):
+			add("brand.css", "declares %q, which vps-site-brands already serves. Name the kit's font in brand.yaml instead of shipping a copy, or give the pack's own font a different family name.", f.Family)
+		}
+		families[f.Family] = true
+		if !fontURLRe.MatchString(f.File) {
+			add("brand.css", "the @font-face rule for %q must have one src, url(\"fonts/<file>.woff2\") format(\"woff2\"), naming a file in the pack's own fonts folder.", f.Family)
+			continue
+		}
+		used[f.File] = true
+		if _, err := fs.Stat(fsys, f.File); err != nil {
+			add("brand.css", "names %s for %q, which the pack does not hold.", f.File, f.Family)
+		}
+	}
+	for fam := range families {
+		if FontLicence(fsys, fam) == "" {
+			add(FontDir, "has no licence for %q. Add %s with the font's licence, such as the SIL Open Font License, beside the font.", fam, strings.Join(FontLicences(fam), " or "))
+		}
+	}
+	entries, err := fs.ReadDir(fsys, FontDir)
+	if err != nil {
+		return p
+	}
+	total := 0
+	for _, e := range entries {
+		rel := path.Join(FontDir, e.Name())
+		if e.IsDir() || !fontFile.MatchString(e.Name()) {
+			add(rel, "is not allowed. The fonts folder holds only .woff2 font files and .txt licence files, with no folders.")
+			continue
+		}
+		if !strings.HasSuffix(e.Name(), ".woff2") {
+			continue
+		}
+		b, err := fs.ReadFile(fsys, rel)
+		if err != nil {
+			add(rel, "%v", err)
+			continue
+		}
+		total += len(b)
+		if !bytes.HasPrefix(b, woff2Magic) {
+			add(rel, "is not a WOFF2 file. Convert the font to WOFF2 (for example, a Latin subset from Fontsource or google-webfonts-helper).")
+		}
+		if len(b) > MaxFont {
+			add(rel, "is %d KB, over the %d KB cap. Use a Latin subset or fewer weights.", len(b)>>10, MaxFont>>10)
+		}
+		if !used[rel] {
+			add(rel, "is not named by any @font-face rule in brand.css. Remove it, or add the rule.")
+		}
+	}
+	if total > MaxFonts {
+		add(FontDir, "holds %d KB of fonts, over the %d KB cap for a pack.", total>>10, MaxFonts>>10)
 	}
 	return p
 }

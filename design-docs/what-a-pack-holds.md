@@ -53,9 +53,10 @@ repository's list of fonts records where each file came from, its version
 and its checksum, and the tests fail if a font file no longer matches the
 checksum recorded for it.
 
-The fonts stay in vps-site-brands even for a pack kept elsewhere, and a
-pack's heading font is one of them. The neutral pack uses the device's own
-fonts and needs no font files.
+A pack kept elsewhere can use these fonts, or ship its own in a `fonts/`
+folder with each font's licence beside it. A site or app serves a pack's
+own fonts from its own address, like the kit's. The neutral pack uses the
+device's own fonts and needs no font files.
 
 ## The rules
 
@@ -77,5 +78,7 @@ full.
 - The dark colours apply only on a site or app that asks for them.
 - `brand.css` loads nothing from another site and never sets a status
   colour.
+- A font the pack ships is a WOFF2 file in its own `fonts/` folder, with
+  its licence beside it, at most 300 KB, and named by an `@font-face` rule.
 - The logos and the icon are plain drawings, with no script and no link to
   another file or site.

@@ -60,7 +60,8 @@ usual choice.
 
 ## The pack
 
-Each pack folder holds five files.
+Each pack folder holds five files, and may hold a `fonts/` folder with
+fonts of its own.
 
 | File | What it holds |
 |---|---|
@@ -88,8 +89,8 @@ line_colours: ["#1d6a72"]
 - `motif` is `pinstripes`, `dots` or `plain`. The motif is drawn on the
   header band only.
 - `heading_font` is a font that vps-site-brands serves (Figtree, Public Sans
-  or Atkinson Hyperlegible Next), or empty. Body text is always Atkinson
-  Hyperlegible Next.
+  or Atkinson Hyperlegible Next), a font that the pack ships in its own
+  `fonts/` folder, or empty for the device's own fonts.
 - Every colour is `#rrggbb` in lower case.
 - Each section colour keeps at least 1.6:1 against white. Section colours
   are bars and borders, never text.
@@ -122,9 +123,45 @@ on the surface; accent ink on the accent; band ink on the band and on the
 deep band; footer ink on the footer; and the tint's ink on the tint.
 
 The only import allowed is `@import url("../fonts/fonts.css");`, for a pack
-that uses the shared fonts. A brand.css holds no other `url(…)` and refers
-to no other site. It never sets a `--status-` colour, because
+that uses the shared fonts. A brand.css holds no `url(…)` outside an
+`@font-face` rule for the pack's own fonts, and refers to no other site. It never sets a `--status-` colour, because
 vps-site-brands fixes the important and emergency colours for every pack.
+
+### The pack's own fonts
+
+A pack may ship fonts that vps-site-brands does not serve. Each sits in the
+pack's `fonts/` folder as a WOFF2 file, with one `@font-face` rule for it
+near the top of `brand.css`, before the dark block:
+
+```css
+@font-face {
+  font-family: "Acme Sans";
+  src: url("fonts/acme-sans.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+```
+
+- Each rule names its family and has one `src`: `url("fonts/<file>.woff2")`,
+  relative to `brand.css`. It never names another site or a file outside
+  the pack.
+- The family is not one that vps-site-brands serves.
+- Each family has its licence beside the font, as
+  `fonts/OFL-<family>.txt` or `fonts/LICENSE-<family>.txt`, with the family
+  in lower case and its spaces as hyphens, such as `OFL-acme-sans.txt`. A
+  font goes into a pack only under a licence that allows it to be served
+  from a website, such as the SIL Open Font License.
+- The `fonts/` folder holds only `.woff2` files and `.txt` licences, with no
+  folders, and every font file in it is named by a rule.
+- Each font file is a real WOFF2 file of at most 300 KB, and a pack's fonts
+  come to at most 1 MB. A Latin subset of a variable font, such as the
+  files Fontsource publishes, is well within both.
+
+A static site serves the pack's fonts from its own address, and an app
+copies the heading font into its own files, so no page fetches a font from
+another site and a Content-Security-Policy of `font-src 'self'` allows them.
+An app uses the pack's heading font only; its body text stays Atkinson
+Hyperlegible Next.
 
 ### The SVG files
 

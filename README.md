@@ -50,6 +50,6 @@ runs on an organisation's own.
 - `status/status.css` fixes the important and emergency colours for every
   pack. A pack never sets them.
 - One motif per pack, on the header band only. The page itself stays plain.
-- Fonts are self-hosted and listed in `VENDOR.md`; nothing loads from
-  another site. A new heading font goes into this repository, with its
-  licence, before a pack can name it.
+- Fonts are self-hosted; nothing loads from another site. The kit's fonts
+  are listed in `VENDOR.md`. A pack may also ship its own fonts, each as a
+  WOFF2 file with its licence beside it, as `CONTRACT.md` describes.
