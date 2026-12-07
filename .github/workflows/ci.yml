@@ -7,7 +7,12 @@ permissions:
   contents: read
 jobs:
   test:
-    runs-on: ubuntu-latest
+    # The colour maths must give the same brand.css on every architecture
+    # (tokens/colour.go), so the tests run on amd64 and on arm64.
+    strategy:
+      matrix:
+        runner: [ubuntu-latest, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v4
         with:

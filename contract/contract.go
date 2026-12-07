@@ -674,7 +674,11 @@ func Luminance(hex string) float64 {
 		}
 		return math.Pow((c+0.055)/1.055, 2.4)
 	}
-	return 0.2126*ch(1) + 0.7152*ch(3) + 0.0722*ch(5)
+	// Each product is rounded on its own (no fused multiply-add) and the sum
+	// snapped to a fixed grid, so that the ratio is the same on every
+	// architecture; tokens/colour.go explains why.
+	l := float64(0.2126*ch(1)) + float64(0.7152*ch(3)) + float64(0.0722*ch(5))
+	return math.Round(l*1e12) / 1e12
 }
 
 // Contrast is the WCAG contrast ratio between two #rrggbb colours.

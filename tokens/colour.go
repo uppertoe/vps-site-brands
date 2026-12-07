@@ -39,7 +39,7 @@ func hexRGB(h string) rgb {
 func (c rgb) hex() string {
 	var b [3]int
 	for i, v := range c {
-		n := math.RoundToEven(v * 255)
+		n := math.RoundToEven(snap(v*255, 1e6))
 		b[i] = int(math.Max(0, math.Min(255, n)))
 	}
 	return fmt.Sprintf("#%02x%02x%02x", b[0], b[1], b[2])
@@ -56,28 +56,47 @@ func gam(v float64) float64 {
 	if v <= 0.0031308 {
 		return 12.92 * v
 	}
-	return 1.055*math.Pow(v, 1/2.4) - 0.055
+	return float64(1.055*math.Pow(v, 1/2.4)) - 0.055
 }
+
+// The colour maths must give the same answer on every machine, so that a
+// brand.css written on an arm64 Mac matches the one CI writes on amd64. Go
+// lets arm64 fuse a multiply and an add into one instruction that rounds
+// once instead of twice, and the tiny difference can tip a channel across
+// a rounding boundary. Two rules keep the result the same everywhere:
+// every product that feeds an addition goes through dot3 or an explicit
+// float64 conversion, which the Go specification says prevents fusion; and
+// every value that is rounded or compared at a threshold is first snapped
+// to a fixed grid by snap, which absorbs the last-bit differences left in
+// the standard library's Pow, Cbrt, Sin, Cos and Atan2.
+
+// dot3 is w0*x0 + w1*x1 + w2*x2 with each product rounded on its own.
+func dot3(w0, x0, w1, x1, w2, x2 float64) float64 {
+	return float64(w0*x0) + float64(w1*x1) + float64(w2*x2)
+}
+
+// snap rounds v to the nearest multiple of 1/scale.
+func snap(v, scale float64) float64 { return math.Round(v*scale) / scale }
 
 func toOklab(c rgb) (L, a, b float64) {
 	r, g, bl := lin(c[0]), lin(c[1]), lin(c[2])
-	l := 0.4122214708*r + 0.5363325363*g + 0.0514459929*bl
-	m := 0.2119034982*r + 0.6806995451*g + 0.1073969566*bl
-	s := 0.0883024619*r + 0.2817188376*g + 0.6299787005*bl
+	l := dot3(0.4122214708, r, 0.5363325363, g, 0.0514459929, bl)
+	m := dot3(0.2119034982, r, 0.6806995451, g, 0.1073969566, bl)
+	s := dot3(0.0883024619, r, 0.2817188376, g, 0.6299787005, bl)
 	l, m, s = math.Cbrt(l), math.Cbrt(m), math.Cbrt(s)
-	return 0.2104542553*l + 0.7936177850*m - 0.0040720468*s,
-		1.9779984951*l - 2.4285922050*m + 0.4505937099*s,
-		0.0259040371*l + 0.7827717662*m - 0.8086757660*s
+	return dot3(0.2104542553, l, 0.7936177850, m, -0.0040720468, s),
+		dot3(1.9779984951, l, -2.4285922050, m, 0.4505937099, s),
+		dot3(0.0259040371, l, 0.7827717662, m, -0.8086757660, s)
 }
 
 func oklabLinear(L, a, b float64) [3]float64 {
-	l := math.Pow(L+0.3963377774*a+0.2158037573*b, 3)
-	m := math.Pow(L-0.1055613458*a-0.0638541728*b, 3)
-	s := math.Pow(L-0.0894841775*a-1.2914855480*b, 3)
+	l := math.Pow(L+float64(0.3963377774*a)+float64(0.2158037573*b), 3)
+	m := math.Pow(L-float64(0.1055613458*a)-float64(0.0638541728*b), 3)
+	s := math.Pow(L-float64(0.0894841775*a)-float64(1.2914855480*b), 3)
 	return [3]float64{
-		4.0767416621*l - 3.3077115913*m + 0.2309699292*s,
-		-1.2684380046*l + 2.6097574011*m - 0.3413193965*s,
-		-0.0041960863*l - 0.7034186147*m + 1.7076147010*s,
+		dot3(4.0767416621, l, -3.3077115913, m, 0.2309699292, s),
+		dot3(-1.2684380046, l, 2.6097574011, m, -0.3413193965, s),
+		dot3(-0.0041960863, l, -0.7034186147, m, 1.7076147010, s),
 	}
 }
 
@@ -129,14 +148,14 @@ func Tone(seed string, L, cmax float64) string {
 func Mix(a string, p float64, b string) string {
 	La, aa, ba := toOklab(hexRGB(a))
 	Lb, ab, bb := toOklab(hexRGB(b))
-	v := oklabLinear(La*p+Lb*(1-p), aa*p+ab*(1-p), ba*p+bb*(1-p))
+	v := oklabLinear(float64(La*p)+float64(Lb*(1-p)), float64(aa*p)+float64(ab*(1-p)), float64(ba*p)+float64(bb*(1-p)))
 	return rgb{gam(clamp01(v[0])), gam(clamp01(v[1])), gam(clamp01(v[2]))}.hex()
 }
 
 // Luminance is WCAG 2's relative luminance of a #rrggbb colour.
 func Luminance(hex string) float64 {
 	c := hexRGB(hex)
-	return 0.2126*lin(c[0]) + 0.7152*lin(c[1]) + 0.0722*lin(c[2])
+	return snap(dot3(0.2126, lin(c[0]), 0.7152, lin(c[1]), 0.0722, lin(c[2])), 1e12)
 }
 
 // Ratio is WCAG 2's contrast ratio between two #rrggbb colours.
@@ -150,7 +169,7 @@ func Ratio(a, b string) float64 {
 func APCA(text, bg string) float64 {
 	y := func(h string) float64 {
 		c := hexRGB(h)
-		return 0.2126729*math.Pow(c[0], 2.4) + 0.7151522*math.Pow(c[1], 2.4) + 0.0721750*math.Pow(c[2], 2.4)
+		return dot3(0.2126729, math.Pow(c[0], 2.4), 0.7151522, math.Pow(c[1], 2.4), 0.0721750, math.Pow(c[2], 2.4))
 	}
 	clampY := func(v float64) float64 {
 		if v > 0.022 {
