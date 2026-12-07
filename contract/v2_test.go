@@ -8,6 +8,7 @@ import (
 
 	brands "github.com/uppertoe/vps-site-brands"
 	"github.com/uppertoe/vps-site-brands/contract"
+	"github.com/uppertoe/vps-site-brands/tokens"
 )
 
 // v2Module is the kit's Sailcloth pack, renamed acme, as a pack module of
@@ -70,6 +71,8 @@ func TestV2EachRule(t *testing.T) {
 		{"thin headings", "heading_weight: 600", "heading_weight: 300", "type.heading_weight"},
 		{"texture", "texture: none", "texture: hatch", `texture is "hatch"`},
 		{"material", "material: layers", "material: marble", `material is "marble"`},
+		{"masthead", "navigation: top", "navigation: top\nmasthead: banner", `masthead is "banner"`},
+		{"muted contrast too high", "light_ground: 0.975", "light_ground: 0.975\n  muted_contrast: 9", "colour.muted_contrast"},
 		{"shapes on a member pack", "states: symbols", "states: shapes", "for operator packs"},
 		{"neutral too coloured", "neutral_chroma: 0.01", "neutral_chroma: 0.05", "colour.neutral_chroma"},
 		{"black dark ground", "light_ground: 0.975", "light_ground: 0.975\n  dark_ground: 0.1", "colour.dark_ground"},
@@ -90,6 +93,33 @@ func TestV2EachRule(t *testing.T) {
 				t.Errorf("want a problem naming %q, got:\n%s", c.want, strings.Join(all, "\n"))
 			}
 		})
+	}
+}
+
+// A pack may hold its muted text above the floor, and may keep its band in
+// apps; both are optional, and the pack still passes.
+func TestV2MutedContrastAndMasthead(t *testing.T) {
+	m := v2Module(t)
+	edit(m, "brands/acme/brand.yaml", "light_ground: 0.975", "light_ground: 0.975\n  muted_contrast: 7")
+	edit(m, "brands/acme/brand.yaml", "navigation: top", "navigation: top\nmasthead: band")
+	regenerate(t, m)
+	for _, p := range contract.Module(m) {
+		t.Error(p)
+	}
+	v, err := brands.ParseV2(m["brands/acme/brand.yaml"].Data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if v.Masthead != "band" {
+		t.Errorf("masthead is %q", v.Masthead)
+	}
+	th := tokens.Derive(contract.Seeds(v))
+	for _, mode := range []tokens.Set{th.Light, th.Dark} {
+		for _, bg := range []string{"ground", "surface", "surface-2", "primary-tint"} {
+			if r := tokens.Ratio(mode.Get("muted"), mode.Get(bg)); r < 6.995 {
+				t.Errorf("muted on %s is %.2f:1, below 7:1", bg, r)
+			}
+		}
 	}
 }
 

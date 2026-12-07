@@ -233,6 +233,7 @@ colour:
   accents: ["#2b7a9b", "#2f855a", "#b5302a"]
   neutral: "#2a3f5f"        # the hue that tints the greys
   neutral_chroma: 0.01      # 0 to 0.02
+  muted_contrast: 7         # optional, 5 to 7.5: muted text's contrast on every surface
   light_ground: 0.975       # optional, 0.95 to 1: the light page's OKLCH lightness
   light_surface_2: 0.95     # optional, 0.93 to 0.98
   dark_ground: 0.2          # optional, 0.17 to 0.24
@@ -254,6 +255,7 @@ density: default            # compact (40 px controls, 44 on phones), default (4
 motion: expressive          # productive, standard or expressive
 material: layers            # layers, glass, paper or sheet
 navigation: top             # top or sidebar, on wide screens; phones always take a tab bar
+masthead: band              # optional: plain (the default) or band, the header band in apps
 texture: none               # none, or edge for the edge strip
 states: symbols             # symbols, or shapes in an operator pack (material paper or sheet)
 units: plain                # plain ("61%") or si ("61 %")
@@ -262,6 +264,17 @@ motif: plain                # a site's header band: plain, pinstripes or dots
 section_colours: ["#1b3a6b", "#2b7a9b", "#2f855a", "#b5302a"]
 line_colours: ["#1b3a6b"]
 ```
+
+`muted_contrast` holds muted text above the floors. Without it, muted
+text is solved to 5:1 in light and 6:1 in dark, which is the least the
+checks allow; a pack whose readers scan secondary lines at a glance, such
+as times and dates, can ask for up to 7.5:1. Dark mode never goes below
+its 6:1 floor.
+
+`masthead` decides how an app on the pack draws its bar. `plain`, the
+default, is a bar in the pack's material. `band` keeps the pack's header
+band in apps, as its sites draw it: the band colour, the motif towards
+the right-hand end and the line beneath. A site always draws the band.
 
 The vetted body faces are Atkinson Hyperlegible Next, IBM Plex Sans, Public
 Sans and Source Sans 3. vps-site-brands serves each of them, with
@@ -298,9 +311,11 @@ and the ratio.
    ink is not white (at most 0.95), the dark surfaces step up, no dark fill
    has chroma above 0.13, and each dark tint stays within 5° of its seed's
    hue.
-5. The pill rule: a control's corners are at most a quarter of its height
+5. With `muted_contrast`, muted text reaches it on the ground, both
+   surfaces and the primary tint, in light and in dark.
+6. The pill rule: a control's corners are at most a quarter of its height
    at the pack's density, a tag's at most 6 px, and the three radii nest.
-6. With `texture: edge`, the strip reaches 3:1 against its region, and ink
+7. With `texture: edge`, the strip reaches 3:1 against its region, and ink
    and muted text on the region reach 4.5:1, in both modes.
-7. The body face is a vetted face, and every face named is served by the
+8. The body face is a vetted face, and every face named is served by the
    kit or shipped by the pack.

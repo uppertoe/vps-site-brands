@@ -150,6 +150,19 @@ func Rules(th Theme, seeds Seeds) []string {
 			p = append(p, fmt.Sprintf("the dark %s tint %s has turned %.1f° from its seed's hue, more than 5°", r, d.Get(r+"-tint"), diff))
 		}
 	}
+	if want := seeds.MutedContrast; want > 0 {
+		for _, m := range []struct {
+			name string
+			s    Set
+			min  float64
+		}{{"light", th.Light, want}, {"dark", th.Dark, math.Max(want, MinMutedDark)}} {
+			for _, bg := range []string{"ground", "surface", "surface-2", "primary-tint"} {
+				if r := Ratio(m.s.Get("muted"), m.s.Get(bg)); r < m.min-0.005 {
+					p = append(p, fmt.Sprintf("muted on %s in %s is %.2f:1, below the pack's muted_contrast of %.2f:1", bg, m.name, r, m.min))
+				}
+			}
+		}
+	}
 	return p
 }
 

@@ -25,6 +25,10 @@ type Seeds struct {
 	// page and of the second surface; DarkGround that of the dark page.
 	// Zero takes the defaults: 0.985, 0.965 and 0.20.
 	LightGround, LightSurface2, DarkGround float64
+	// MutedContrast is the contrast that muted text reaches against every
+	// surface it sits on, from 5 to 7.5. Zero takes the floors: 5:1 in
+	// light and 6:1 in dark. Dark mode never goes below its 6:1 floor.
+	MutedContrast float64
 	// Band is the light header band's colour; empty takes the primary.
 	Band string
 	// FooterSurface puts the footer on the second surface in light mode
@@ -86,7 +90,7 @@ func Derive(p Seeds) Theme {
 	}
 	g := func(k string) string { return t.Values[k] }
 	bgs := []string{g("ground"), g("surface"), g("surface-2"), g("primary-tint")}
-	t.put("muted", solve(nseed, 0.62, nc*2.5, func(c string) bool { return allAtLeast(c, bgs, 5.0) }, -0.01))
+	t.put("muted", solve(nseed, 0.62, nc*2.5, func(c string) bool { return allAtLeast(c, bgs, or(p.MutedContrast, MinMutedLight)) }, -0.01))
 	t.put("rule", Tone(nseed, 0.89, nc*1.5))
 	t.put("edge", solve(nseed, 0.72, nc*2.5, func(c string) bool {
 		return allAtLeast(c, []string{g("ground"), g("surface"), g("surface-2")}, 3.0)
@@ -154,7 +158,7 @@ func Derive(p Seeds) Theme {
 		d.put(r+"-tint", Tone(seeds[r], gr+0.11, 0.045))
 	}
 	dbgs := []string{dg("ground"), dg("surface"), dg("surface-2"), dg("primary-tint")}
-	d.put("muted", solve(nseed, 0.66, nc*2, func(c string) bool { return allAtLeast(c, dbgs, 6.0) }, 0.01))
+	d.put("muted", solve(nseed, 0.66, nc*2, func(c string) bool { return allAtLeast(c, dbgs, math.Max(p.MutedContrast, MinMutedDark)) }, 0.01))
 	d.put("rule", Tone(nseed, gr+0.14, nc*1.5))
 	d.put("edge", solve(nseed, 0.5, nc*2, func(c string) bool {
 		return allAtLeast(c, []string{dg("ground"), dg("surface"), dg("surface-2")}, 3.0)

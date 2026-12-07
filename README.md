@@ -71,7 +71,9 @@ only with that organisation's permission.
 A version 2 pack declares choices rather than colours: five seed colours,
 a neutral hue, the heading, body and figure faces, its corners, its
 density, its motion, its material (`layers`, `glass`, `paper` or `sheet`),
-its navigation on wide screens, its texture (`none`, or `edge` for the edge
+its navigation on wide screens, whether apps keep its header band
+(`masthead`), how far muted text stands from the floor
+(`muted_contrast`), its texture (`none`, or `edge` for the edge
 strip) and how it marks states. Every colour in light and in dark is
 derived from the seeds in OKLCH (package `tokens`), and `brand.css` is
 generated from `brand.yaml`:

@@ -28,6 +28,7 @@ type V2 struct {
 		Accents       []string `yaml:"accents"`
 		Neutral       string   `yaml:"neutral"`
 		NeutralChroma float64  `yaml:"neutral_chroma"`
+		MutedContrast float64  `yaml:"muted_contrast"`
 		LightGround   float64  `yaml:"light_ground"`
 		LightSurface2 float64  `yaml:"light_surface_2"`
 		DarkGround    float64  `yaml:"dark_ground"`
@@ -55,6 +56,7 @@ type V2 struct {
 	Motion     string `yaml:"motion"`
 	Material   string `yaml:"material"`
 	Navigation string `yaml:"navigation"`
+	Masthead   string `yaml:"masthead"`
 	Texture    string `yaml:"texture"`
 	States     string `yaml:"states"`
 	Units      string `yaml:"units"`

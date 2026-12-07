@@ -33,6 +33,7 @@ var (
 	Motions     = []string{"productive", "standard", "expressive"}
 	Materials   = []string{"layers", "glass", "paper", "sheet"}
 	Navigations = []string{"top", "sidebar"}
+	Mastheads   = []string{"plain", "band"}
 	Textures    = []string{"none", "edge"}
 	StateMarks  = []string{"symbols", "shapes"}
 	UnitStyles  = []string{"plain", "si"}
@@ -55,7 +56,7 @@ func Seeds(v brands.V2) tokens.Seeds {
 	s := tokens.Seeds{
 		Neutral: v.Colour.Neutral, NeutralChroma: v.Colour.NeutralChroma,
 		LightGround: v.Colour.LightGround, LightSurface2: v.Colour.LightSurface2, DarkGround: v.Colour.DarkGround,
-		Band: v.Colour.Band, FooterSurface: v.Colour.Footer == "surface-2",
+		Band: v.Colour.Band, FooterSurface: v.Colour.Footer == "surface-2", MutedContrast: v.Colour.MutedContrast,
 	}
 	s.Colours[0], s.Colours[1] = v.Colour.Primary, v.Colour.Highlight
 	for i := 0; i < 3 && i < len(v.Colour.Accents); i++ {
@@ -161,6 +162,7 @@ func checkV2(v brands.V2, name string, ownFonts []FontFace) []Problem {
 		oneOf("colour.footer", c.Footer, Footers)
 	}
 	inRange("colour.neutral_chroma", c.NeutralChroma, 0, 0.02, false)
+	inRange("colour.muted_contrast", c.MutedContrast, 5, 7.5, true)
 	inRange("colour.light_ground", c.LightGround, 0.95, 1, true)
 	inRange("colour.light_surface_2", c.LightSurface2, 0.93, 0.98, true)
 	inRange("colour.dark_ground", c.DarkGround, 0.17, 0.24, true)
@@ -189,6 +191,9 @@ func checkV2(v brands.V2, name string, ownFonts []FontFace) []Problem {
 	oneOf("motion", v.Motion, Motions)
 	oneOf("material", v.Material, Materials)
 	oneOf("navigation", v.Navigation, Navigations)
+	if v.Masthead != "" {
+		oneOf("masthead", v.Masthead, Mastheads)
+	}
 	oneOf("texture", v.Texture, Textures)
 	oneOf("states", v.States, StateMarks)
 	oneOf("units", v.Units, UnitStyles)
