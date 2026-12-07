@@ -30,9 +30,11 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
-// Version is the contract's version. A pack module meets the contract of
-// the vps-site-brands release its own go.mod requires.
-const Version = 1
+// Version is the newest version of the contract. Version 1 packs, which
+// have no contract field in brand.yaml, are still checked exactly as
+// before; a pack opts in to version 2 with contract: 2. A pack module meets
+// the contract of the vps-site-brands release its own go.mod requires.
+const Version = 2
 
 // Problem is one way a pack or a module breaks the contract.
 type Problem struct {
@@ -216,7 +218,14 @@ func HeadingFonts() []string {
 
 // ReadInfo parses a pack's brand.yaml, refusing a field the contract does
 // not name, so that a misspelt field is an error rather than ignored.
+//
+// A version 2 brand.yaml (contract: 2) is read in full with brands.ParseV2,
+// and the fields it shares with version 1 are returned.
 func ReadInfo(b []byte) (brands.Info, error) {
+	if c, err := brands.ContractOf(b); err == nil && c == 2 {
+		v, err := brands.ParseV2(b)
+		return v.Info(), err
+	}
 	var i brands.Info
 	d := yaml.NewDecoder(bytes.NewReader(b))
 	d.KnownFields(true)
@@ -354,6 +363,14 @@ func Pack(fsys fs.FS, name string) []Problem {
 		faces = FontFaces(string(b))
 	}
 	p = append(p, checkFonts(fsys, faces, name)...)
+	switch info.Contract {
+	case 0:
+	case 2:
+		b, _ := fs.ReadFile(fsys, "brand.yaml")
+		p = append(p, packV2(fsys, name, b, faces)...)
+	default:
+		add("brand.yaml", "contract is %d. Leave it out for a version 1 pack, or set it to 2.", info.Contract)
+	}
 	if info.HeadingFont != "" {
 		own := false
 		for _, f := range faces {
