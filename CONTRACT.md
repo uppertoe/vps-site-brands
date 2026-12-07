@@ -7,8 +7,11 @@ here, and each pack repository runs it from a test of its own, so a pack
 that passes its own tests works in every site and app made from the
 templates.
 
-This is version 1 of the contract. A pack repository meets the contract of
-the vps-site-brands release that its own `go.mod` requires.
+There are two versions of the contract, and both are supported. A pack is
+version 1 unless its `brand.yaml` says `contract: 2`; everything up to
+"Version 2" below describes version 1, and a version 1 pack is checked
+exactly as it always was. A pack repository meets the contract of the
+vps-site-brands release that its own `go.mod` requires.
 
 ## The repository
 
@@ -210,3 +213,109 @@ Each template's own documentation gives the commands that copy the pack
 into the site or app. Both keep the copy in their own repository, so the
 server builds them without the network and without access to the pack
 repository.
+
+## Version 2
+
+A pack opts in to version 2 by writing `contract: 2` in its `brand.yaml`.
+The repository, the SVG files, the pack's own fonts and the module checks
+are the same as in version 1. What changes is `brand.yaml`, which declares
+choices, and `brand.css`, which is generated from it and never written by
+hand.
+
+```yaml
+contract: 2
+name: acme
+organisation: Acme Community Health
+short_name: Acme
+colour:
+  primary: "#1b3a6b"        # buttons, links and the band
+  highlight: "#f2c230"      # the current place, the focus halo, one word
+  accents: ["#2b7a9b", "#2f855a", "#b5302a"]
+  neutral: "#2a3f5f"        # the hue that tints the greys
+  neutral_chroma: 0.01      # 0 to 0.02
+  muted_contrast: 7         # optional, 5 to 7.5: muted text's contrast on every surface
+  light_ground: 0.975       # optional, 0.95 to 1: the light page's OKLCH lightness
+  light_surface_2: 0.95     # optional, 0.93 to 0.98
+  dark_ground: 0.2          # optional, 0.17 to 0.24
+  band: "#1b3a6b"           # optional: the light header band, if not the primary
+  footer: band              # band or surface-2
+type:
+  heading: Unbounded        # a face the kit serves or the pack ships
+  body: Atkinson Hyperlegible Next   # one of the vetted faces below
+  figures: ""               # empty, or IBM Plex Mono for codes
+  body_size: 17             # 16 to 19
+  heading_weight: 600       # 500 to 800
+  heading_tracking: -0.02   # -0.03 to 0, in em
+shape:
+  layer: 18                 # cards and sheets, at most 18
+  control: 12               # buttons and fields: at most a quarter of the control's height
+  small: 4                  # tags and chips, at most 6
+  border: 1                 # 1 or 2
+density: default            # compact (40 px controls, 44 on phones), default (48) or comfortable (52)
+motion: expressive          # productive, standard or expressive
+material: layers            # layers, glass, paper or sheet
+navigation: top             # top or sidebar, on wide screens; phones always take a tab bar
+masthead: band              # optional: plain (the default) or band, the header band in apps
+texture: none               # none, or edge for the edge strip
+states: symbols             # symbols, or shapes in an operator pack (material paper or sheet)
+units: plain                # plain ("61%") or si ("61 %")
+dark: true                  # whether apps follow the device into dark mode
+motif: plain                # a site's header band: plain, pinstripes or dots
+section_colours: ["#1b3a6b", "#2b7a9b", "#2f855a", "#b5302a"]
+line_colours: ["#1b3a6b"]
+```
+
+`muted_contrast` holds muted text above the floors. Without it, muted
+text is solved to 5:1 in light and 6:1 in dark, which is the least the
+checks allow; a pack whose readers scan secondary lines at a glance, such
+as times and dates, can ask for up to 7.5:1. Dark mode never goes below
+its 6:1 floor.
+
+`masthead` decides how an app on the pack draws its bar. `plain`, the
+default, is a bar in the pack's material. `band` keeps the pack's header
+band in apps, as its sites draw it: the band colour, the motif towards
+the right-hand end and the line beneath. A site always draws the band.
+
+The vetted body faces are Atkinson Hyperlegible Next, IBM Plex Sans, Public
+Sans and Source Sans 3. vps-site-brands serves each of them, with
+Unbounded, Source Serif 4, Figtree and IBM Plex Mono.
+
+`go run github.com/uppertoe/vps-site-brands/cmd/packgen .` writes each
+version 2 pack's `brand.css`: every colour in light, every colour in dark
+inside the block that a site turns on only by choice, the type, corner,
+density and motion settings (named `--brand-…`), and every name that
+version 1 sets, so that a template that reads version 1 keeps working. The
+contract check fails when `brand.css` differs from what `brand.yaml`
+generates.
+
+### The colour method
+
+Each seed is converted to OKLCH, and every colour is a tone of a seed: the
+seed's hue kept, its lightness set to a fixed step for its role, and its
+chroma capped and then reduced until it fits in sRGB. Nothing is mixed in
+sRGB. Where a pair falls short, the method moves the lightness one step at a
+time until it passes. Package `tokens` holds the method, and its tests hold
+it to the reference implementation in the Backbar design documents.
+
+### The checks
+
+Each check fails with a sentence that names the field or the pair, the mode
+and the ratio.
+
+1. Every field is one the contract names, and every value is in range.
+2. Twenty-seven text pairs reach 4.5:1 in light and in dark; muted text
+   reaches 5:1 in light and 6:1 in dark.
+3. Eight non-text pairs reach 3:1: the edge on the ground and the surface,
+   the focus ring on both, and the primary and state fills.
+4. The dark ground is not black (OKLCH lightness at least 0.17), the dark
+   ink is not white (at most 0.95), the dark surfaces step up, no dark fill
+   has chroma above 0.13, and each dark tint stays within 5° of its seed's
+   hue.
+5. With `muted_contrast`, muted text reaches it on the ground, both
+   surfaces and the primary tint, in light and in dark.
+6. The pill rule: a control's corners are at most a quarter of its height
+   at the pack's density, a tag's at most 6 px, and the three radii nest.
+7. With `texture: edge`, the strip reaches 3:1 against its region, and ink
+   and muted text on the region reach 4.5:1, in both modes.
+8. The body face is a vetted face, and every face named is served by the
+   kit or shipped by the pack.

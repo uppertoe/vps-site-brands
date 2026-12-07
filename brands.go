@@ -24,8 +24,13 @@ import (
 //go:embed brands status
 var files embed.FS
 
-// Info is a pack's brand.yaml.
+// Info is a pack's brand.yaml as a version 1 pack writes it. For a
+// version 2 pack, Load and contract.ReadInfo fill it from the fields the
+// two versions share, and Contract is 2.
 type Info struct {
+	// Contract is 0 for a version 1 pack, which has no contract field, and
+	// 2 for a version 2 pack.
+	Contract       int      `yaml:"contract"`
 	Name           string   `yaml:"name"`
 	Organisation   string   `yaml:"organisation"`
 	ShortName      string   `yaml:"short_name"`
@@ -64,7 +69,13 @@ func Load(name string) (Info, error) {
 		return Info{}, fmt.Errorf("brands: no pack named %q (have %v)", name, Names())
 	}
 	var i Info
-	if err := yaml.Unmarshal(b, &i); err != nil {
+	if c, _ := ContractOf(b); c == 2 {
+		v, err := ParseV2(b)
+		if err != nil {
+			return Info{}, fmt.Errorf("brands: %s/brand.yaml: %w", name, err)
+		}
+		i = v.Info()
+	} else if err := yaml.Unmarshal(b, &i); err != nil {
 		return Info{}, fmt.Errorf("brands: %s/brand.yaml: %w", name, err)
 	}
 	if i.Name != name {

@@ -7,12 +7,37 @@ self-hosted fonts and the status colours. An organisation keeps its own pack
 in a repository of its own, which meets the contract in
 [CONTRACT.md](CONTRACT.md).
 
-| Pack | Organisation | Header motif | Headings |
-|---|---|---|---|
-| `neutral` | None: the default until a site or app names another pack | plain | system fonts |
-| `example` | Example Organisation, a fictional organisation to copy from | pinstripes, three-colour line | Figtree |
+| Pack | Contract | Organisation | Headings and text | For |
+|---|---|---|---|---|
+| `neutral` | 1 | None: the default until a site or app names another pack | System fonts; Atkinson Hyperlegible Next | Any |
+| `example` | 1 | Example Organisation, a fictional organisation to copy from | Figtree; Atkinson Hyperlegible Next | Any |
+| `sailcloth` | 2 | South Bay Sailing Club, a fictional club | Unbounded; Atkinson Hyperlegible Next | Member apps |
+| `chartroom` | 2 | South Bay Sailing Club | IBM Plex Sans, with Plex Mono for codes | Staff apps |
+| `datasheet` | 2 | South Bay Sailing Club | Public Sans | Monitor and operator apps |
+| `harbour-glass` | 2 | South Bay Sailing Club | Source Serif 4; Public Sans | The demonstration only, until it has been measured on a cheap Android phone |
 
-Body text in every pack is Atkinson Hyperlegible Next.
+## Compatibility promise
+
+Version 2 of the contract is an option, never a requirement. A pack opts in
+by writing `contract: 2` in its `brand.yaml`; a pack without that line is a
+version 1 pack, and version 1 stays fully supported.
+
+- A version 1 pack is read and checked exactly as before. Its colours are
+  the ones its `brand.css` sets by hand, and the OKLCH method never runs on
+  it.
+- A site or app on a version 1 pack, or on no pack, that changes nothing
+  renders exactly as it did, even after it moves to a newer release of this
+  repository, of the app template, of the kit or of the site template. The
+  tests hold each template to that: the app template compares its generated
+  `brand.css` and its rendered pages with the output from before version 2,
+  byte for byte.
+- Dark mode, the native app structure, the new colour method and the four
+  version 2 packs reach only a site or app that names a version 2 pack.
+- The RCH and MCH packs stay on version 1, light only, and look exactly as
+  they did. They move to version 2 only if their owners choose to.
+
+A release only adds fonts to the shared set. A face that no pack names is
+never downloaded, so adding one changes nothing on any page.
 
 ## Naming a pack
 
@@ -29,8 +54,10 @@ own repository, such as `github.com/your-org/site-brand`.
   `make generate` writes the app's `brand/brand.css` from it, so the app's
   builds need neither the network nor access to the pack's repository.
 
-A site or app shows the dark colours only when it sets `data-brand-dark` on
-`:root`. Without that attribute, a pack stays light on every device.
+A site shows the dark colours only when it sets `data-brand-dark` on
+`:root`, and sites stay light by the owner's decision. An app follows the
+device into dark mode only on a version 2 pack, unless the pack sets
+`dark: false` or the app's `brand.yaml` sets `dark_mode: false`.
 
 ## Adding an organisation's pack
 
@@ -39,13 +66,36 @@ repository, set the colours and logos, and run the contract test. The pack
 needs no change to this repository. An organisation's real logo goes in
 only with that organisation's permission.
 
+## Version 2 packs
+
+A version 2 pack declares choices rather than colours: five seed colours,
+a neutral hue, the heading, body and figure faces, its corners, its
+density, its motion, its material (`layers`, `glass`, `paper` or `sheet`),
+its navigation on wide screens, whether apps keep its header band
+(`masthead`), how far muted text stands from the floor
+(`muted_contrast`), its texture (`none`, or `edge` for the edge
+strip) and how it marks states. Every colour in light and in dark is
+derived from the seeds in OKLCH (package `tokens`), and `brand.css` is
+generated from `brand.yaml`:
+
+    go run github.com/uppertoe/vps-site-brands/cmd/packgen .
+
+The generated `brand.css` still sets every name that version 1 sets, so a
+site template that reads version 1 shows a version 2 pack correctly. Its
+opening comment lists every pair with its WCAG ratio and APCA value.
+CONTRACT.md lists the fields and the checks.
+
 ## Rules
 
 `make check` runs the same checks on the kit's packs as `contract.Module`
-runs on an organisation's own.
+runs on an organisation's own, and `make ci` adds formatting and a check
+that each version 2 pack's `brand.css` matches its `brand.yaml`.
 
 - Every text colour keeps a contrast ratio of at least 4.5:1 against the
-  background it sits on, in light and in dark.
+  background it sits on, in light and in dark. A version 2 pack is held to
+  more: 35 pairs in each mode, muted text at 5:1 in light and 6:1 in dark,
+  edges and focus rings at 3:1, no pure black or white, soft dark fills,
+  dark tints that keep their hue, the pill rule and the texture rules.
 - Each section colour keeps at least 1.6:1 against white.
 - `status/status.css` fixes the important and emergency colours for every
   pack. A pack never sets them.

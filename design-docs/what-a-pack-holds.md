@@ -2,7 +2,7 @@
 title: What a pack holds
 summary: The five files in every pack, the colours they set, the shared status colours and fonts, and the checks every pack must pass.
 weight: 1
-lastmod: 2026-12-05
+lastmod: 2026-12-07
 ---
 
 ## The files
@@ -35,6 +35,17 @@ device into dark mode.
 
 The section colours in `brand.yaml` are used for bars and borders that mark
 each section of a site. They are never used as the colour of text.
+
+## Version 2 packs
+
+A pack may opt in to version 2 of the contract. A version 2 pack names five
+seed colours and its choices of type, corners, density, motion, material and
+texture, and every colour in light and in dark is derived from the seeds,
+so that dark mode reads as well as light. Its `brand.css` is generated from
+`brand.yaml` and still sets every name a version 1 pack sets. A pack that
+does not opt in stays on version 1 and looks exactly as it did. The kit
+holds four version 2 packs for the Backbar demonstration: Sailcloth,
+Chartroom, Datasheet and Harbour glass.
 
 ## The status colours
 
