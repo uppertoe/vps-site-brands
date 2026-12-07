@@ -63,6 +63,7 @@ func TestV2EachRule(t *testing.T) {
 		{"pill control", "  control: 12", "  control: 24", "at most 12 px: nothing is rounded beyond a quarter of its height"},
 		{"pill at compact", "density: default", "density: compact", "at most 10 px"},
 		{"round tag", "  small: 4", "  small: 12", "Tags and chips can wrap"},
+		{"round layer", "  layer: 18", "  layer: 22", "nothing is rounded beyond a quarter of its height"},
 		{"corners do not nest", "  layer: 18", "  layer: 8", "so that corners nest"},
 		{"body font not vetted", "body: Atkinson Hyperlegible Next", "body: Unbounded", "vetted faces"},
 		{"heading not served", "heading: Unbounded", "heading: Comic Sans", "neither vps-site-brands nor this pack serves"},

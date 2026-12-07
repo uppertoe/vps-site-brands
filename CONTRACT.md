@@ -247,7 +247,7 @@ type:
   heading_weight: 600       # 500 to 800
   heading_tracking: -0.02   # -0.03 to 0, in em
 shape:
-  layer: 18                 # cards and sheets, at most 28
+  layer: 18                 # cards and sheets, at most 18
   control: 12               # buttons and fields: at most a quarter of the control's height
   small: 4                  # tags and chips, at most 6
   border: 1                 # 1 or 2

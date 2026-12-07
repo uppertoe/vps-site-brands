@@ -47,8 +47,11 @@ var ControlHeight = map[string]int{"compact": 40, "default": 48, "comfortable": 
 // rounded: anything that can wrap keeps square-ish corners.
 const MaxSmallRadius = 6
 
-// MaxLayerRadius caps a layer's corners.
-const MaxLayerRadius = 28
+// MaxLayerRadius caps a layer's corners. The shortest layer an app draws is
+// a one-line card of about 72 px, so a layer rounded beyond 18 px would
+// break the pill rule on that card: nothing is rounded beyond a quarter of
+// its height.
+const MaxLayerRadius = 18
 
 // Seeds turns a version 2 pack's colour choices into the inputs of the
 // colour method.
@@ -208,7 +211,7 @@ func checkV2(v brands.V2, name string, ownFonts []FontFace) []Problem {
 		add("shape.small is %d px. Tags and chips can wrap, so their corners may be at most %d px.", s.Small, MaxSmallRadius)
 	}
 	if s.Layer < 0 || s.Layer > MaxLayerRadius {
-		add("shape.layer is %d px. It must be from 0 to %d px.", s.Layer, MaxLayerRadius)
+		add("shape.layer is %d px. It must be from 0 to %d px, because a one-line card is about 72 px high and nothing is rounded beyond a quarter of its height.", s.Layer, MaxLayerRadius)
 	}
 	if s.Small > s.Control || s.Control > s.Layer {
 		add("shape is small %d, control %d and layer %d px. Each must be no rounder than the one after it, so that corners nest.", s.Small, s.Control, s.Layer)
