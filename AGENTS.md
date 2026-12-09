@@ -1,3 +1,7 @@
 # Working in vps-site-brands
 
+This repository is Label, the component of Backbar that holds appearance only.
+[How it fits together](https://github.com/uppertoe/vps-base-template/blob/main/design-docs/how-it-fits-together.md) shows where Label sits among Backbar's other
+components.
+
 The [Backbar charter](https://github.com/uppertoe/vps-base-template/blob/main/docs/charter.md) sets out the principles that every change keeps, and says which changes an agent decides alone, which need an independent review and which need the owner's approval.

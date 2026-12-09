@@ -1,5 +1,9 @@
 # Site and app brand packs
 
+vps-site-brands is Label, the component of Backbar that holds appearance only.
+Backbar is a platform that lets small organisations run small, secure and inexpensive apps built largely with AI help;
+[How it fits together](https://github.com/uppertoe/vps-base-template/blob/main/design-docs/how-it-fits-together.md) describes the whole platform.
+
 A brand pack holds an organisation's colours, heading font, header motif,
 logo and icon, shared by its static sites (vps-static-site-template) and
 its apps (vps-app-template). This repository holds the kit's two packs, the
