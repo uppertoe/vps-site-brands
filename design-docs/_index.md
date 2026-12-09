@@ -10,7 +10,7 @@ lastmod: 2026-12-05
 
 A brand pack holds one organisation's look: its colours, its heading font,
 the pattern on its header band, its logo and its icon. Every static site and
-app on the platform takes its look from a pack rather than keeping its own
+app on Backbar takes its look from a pack rather than keeping its own
 copy, so a change to a pack reaches each site and app at its next update,
 and an organisation's handbook and its apps share the same header band.
 
