@@ -39,3 +39,19 @@ of implementation, not final visual acceptance or usability research.
 
 For organisation/project ownership and how difficulties become issue drafts,
 see [Adopting a style and learning from its use](../../design-docs/adoption-and-feedback.md).
+
+## Shared-element specimen
+
+Open <http://127.0.0.1:8768/specimen> to compare the same form, reading surface,
+states, notice, table and confirmation dialog in all six packs. This is the
+first common-element slice of the demo design work. It leaves the existing
+task-specific screens intact. See [scope and sources](../../ui/SPECIMEN.md).
+
+The form retains invalid input, exposes an inline error and reserves room for
+feedback. Its actions only change the local example. With JavaScript, Apply
+changes the appearance without replacing the form or moving focus. Without it,
+the GET appearance form still works; editing and dialog actions are static.
+No field contents enter the URL or a request.
+
+If the default port is occupied, use `go run ./cmd/showcase -port 18768`.
+The listener remains restricted to loopback on either port.

@@ -4,6 +4,8 @@ package main
 
 import (
 	"embed"
+	"flag"
+	"fmt"
 	"html/template"
 	"io/fs"
 	"log"
@@ -55,7 +57,7 @@ func handler() (http.Handler, error) {
 	if err != nil {
 		return nil, err
 	}
-	t, err := template.ParseFS(assets, "assets/index.html", "assets/scenes.html")
+	t, err := template.ParseFS(assets, "assets/index.html", "assets/scenes.html", "assets/specimen.html")
 	if err != nil {
 		return nil, err
 	}
@@ -104,6 +106,21 @@ func handler() (http.Handler, error) {
 		w.Header().Set("Content-Type", "text/css; charset=utf-8")
 		_, _ = w.Write([]byte(css))
 	})
+	mux.HandleFunc("/specimen", func(w http.ResponseWriter, r *http.Request) {
+		p, theme, ok := choose(r)
+		if !ok {
+			http.Error(w, "Unknown appearance", http.StatusBadRequest)
+			return
+		}
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		if err := t.ExecuteTemplate(w, "specimen", struct {
+			Packs   []pack
+			Current pack
+			Theme   string
+		}{packs, p, theme}); err != nil {
+			log.Print(err)
+		}
+	})
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/" {
 			http.NotFound(w, r)
@@ -145,11 +162,17 @@ func handler() (http.Handler, error) {
 }
 
 func main() {
+	port := flag.Int("port", 8768, "local preview port (loopback only)")
+	flag.Parse()
+	if *port < 1 || *port > 65535 {
+		log.Fatal("port must be between 1 and 65535")
+	}
 	h, err := handler()
 	if err != nil {
 		log.Fatal(err)
 	}
-	log.Print("Label design trial: http://127.0.0.1:8768/ (synthetic examples)")
-	s := &http.Server{Addr: "127.0.0.1:8768", Handler: h, ReadHeaderTimeout: 5 * time.Second}
+	addr := fmt.Sprintf("127.0.0.1:%d", *port)
+	log.Printf("Label design trial: http://%s/ (synthetic examples)", addr)
+	s := &http.Server{Addr: addr, Handler: h, ReadHeaderTimeout: 5 * time.Second}
 	log.Fatal(s.ListenAndServe())
 }
