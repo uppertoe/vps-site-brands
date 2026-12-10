@@ -55,8 +55,13 @@ func Asset(pack, file string) ([]byte, bool) {
 	if !nameRe.MatchString(pack) || pack == "fonts" {
 		return nil, false
 	}
-	b, err := fs.ReadFile(files, path.Join("brands", pack, file))
-	return b, err == nil
+	switch file {
+	case "logo.svg", "logo-on-band.svg", "icon.svg", "mark.svg", "logo-dark.svg":
+		b, err := fs.ReadFile(files, path.Join("brands", pack, file))
+		return b, err == nil
+	default:
+		return nil, false
+	}
 }
 
 var nameRe = regexp.MustCompile(`^[a-z][a-z0-9-]*$`)

@@ -19,7 +19,7 @@ import (
 
 // A face is vetted by criteria, not by a fixed list. A body face must have:
 //
-//  1. tabular figures (an OpenType tnum feature), so that columns of
+//  1. tabular figures by default or through the OpenType tnum feature, so that columns of
 //     figures line up;
 //  2. an x-height of at least 0.47 em, so that small text stays legible;
 //  3. figures and letters that stay apart: 0 distinct from O, and 1, l and
@@ -49,12 +49,10 @@ type VettedFont struct {
 // VettedFonts is the registry.
 var VettedFonts = []VettedFont{
 	{Family: "Atkinson Hyperlegible Next", Body: true, DistinctGlyphs: true, Note: "Designed for legibility, so every glyph is distinct. Tnum is present in the vendored file, x-height 0.50 em, OFL."},
-	{Family: "IBM Plex Sans", Body: true, DistinctGlyphs: true, Note: "Registered before these criteria were written. X-height 0.52 em and OFL are checked on the vendored file; its Latin subset carries no tnum feature, which is not a problem for the figures face a dashboard sets numbers in."},
+	{Family: "IBM Plex Sans", Body: true, DistinctGlyphs: true, Note: "The vendored Latin subset has equal-width digits by default, x-height 0.52 em, OFL."},
 	{Family: "Public Sans", Body: true, DistinctGlyphs: true, Note: "Registered before these criteria were written. Tnum is present in the vendored file, x-height 0.52 em, OFL."},
-	{Family: "Source Sans 3", Body: true, DistinctGlyphs: true, Note: "Registered before these criteria were written. X-height 0.48 em and OFL are checked on the vendored file; its Latin subset carries no tnum feature."},
-	{Family: "Instrument Sans", Body: true, DistinctGlyphs: false, Note: "Tnum is present in the vendored file, x-height 0.51 em, OFL. Exception: its capital I and lower-case l are near-identical bars and its 0 is only a narrower O, so a pack that uses it for body text must name a figures face for codes and figures."},
+	{Family: "Source Sans 3", Body: true, DistinctGlyphs: true, Note: "The vendored Latin subset has equal-width digits by default, x-height 0.48 em, OFL."},
 	{Family: "IBM Plex Mono", Figures: true, DistinctGlyphs: true, Note: "Monospaced, so figures are tabular; x-height 0.52 em, OFL; the zero is dotted and I and l carry serifs, which is how it keeps them apart."},
-	{Family: "JetBrains Mono", Figures: true, DistinctGlyphs: true, Note: "Monospaced, so figures are tabular; x-height 0.55 em, OFL; the zero is slashed and I and l carry distinct serifs and tails, as the specimen shows."},
 }
 
 // BodyFonts are the faces eligible for body text.

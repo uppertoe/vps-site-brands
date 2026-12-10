@@ -20,11 +20,3 @@ against the registry before extraction (2026-12-04).
 The five rows above were added on 2026-12-07 for version 2 packs. Each
 tarball was fetched with `npm pack`, which checks it against the registry's
 SHA-512 integrity value, before extraction.
-
-Two more were added on 2026-12-10 for the Backbar pack, fetched with
-`npm pack` and extracted in the same way.
-
-| File | Source | Version | SHA-256 |
-|---|---|---|---|
-| `InstrumentSans-Variable.woff2` | npm `@fontsource-variable/instrument-sans`, `files/instrument-sans-latin-wght-normal.woff2` (Latin subset) | 5.3.1 | `2ee17598a98d8a59e4df8152d015bec9ab8e4d5672cc0ab42bef806b568e3971` |
-| `JetBrainsMono-Variable.woff2` | npm `@fontsource-variable/jetbrains-mono`, `files/jetbrains-mono-latin-wght-normal.woff2` (Latin subset) | 5.3.1 | `18be452724bfdc236c074ca94a249a7f41a86752c7d04ab258ce9ed5651f6a7e` |

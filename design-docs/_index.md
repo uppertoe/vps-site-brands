@@ -29,7 +29,7 @@ beside the pack. The kit's repositories need no change for a new pack.
 | `harbour-glass` | South Bay | Plain | Source Serif 4 |
 | `drydock` | South Bay | Plain | Figtree |
 | `atlas` | South Bay | Plain | Source Serif 4 |
-| `backbar` | Backbar, its own identity and not a demonstration | Plain | Instrument Sans |
+| `backbar` | Backbar, its own identity and not a demonstration | Plain | Figtree |
 
 Each language declares its own body and heading typefaces; see the
 [language briefs](design-languages.md) and [design voice](design-voice.md).
