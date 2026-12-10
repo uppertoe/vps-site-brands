@@ -21,7 +21,7 @@ import (
 // another, and one fictional example. An organisation's own pack lives in
 // its own repository and meets the same contract (CONTRACT.md).
 func TestKitPacks(t *testing.T) {
-	if got, want := brands.Names(), []string{"atlas", "chartroom", "drydock", "example", "harbour-glass", "helm", "neutral", "sailcloth"}; !reflect.DeepEqual(got, want) {
+	if got, want := brands.Names(), []string{"atlas", "backbar", "chartroom", "drydock", "example", "harbour-glass", "helm", "neutral", "sailcloth"}; !reflect.DeepEqual(got, want) {
 		t.Fatalf("the kit's packs are %v, want %v. An organisation's own pack belongs in its own repository; see CONTRACT.md.", got, want)
 	}
 }

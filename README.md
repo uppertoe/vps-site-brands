@@ -33,6 +33,7 @@ labels and state decisions.
 | `sailcloth` | 2 | South Bay Sailing Club, a fictional club | Source Sans 3; Atkinson Hyperlegible Next | Member apps |
 | `chartroom` | 2 | South Bay Sailing Club | IBM Plex Sans, with Plex Mono for codes | Staff apps |
 | `helm` | 2 | South Bay Sailing Club | Atkinson Hyperlegible Next; IBM Plex Mono | Experimental instrument-panel candidate |
+| `backbar` | 2 | Backbar | Figtree; Atkinson Hyperlegible Next | Backbar's own identity, for Monitor and the other dashboards |
 | `drydock` | 2 | South Bay Sailing Club | Figtree; Atkinson Hyperlegible Next | Experimental drydock candidate |
 | `atlas` | 2 | South Bay Sailing Club | Source Serif 4; Source Sans 3 | Experimental editorial candidate |
 | `harbour-glass` | 2 | South Bay Sailing Club | Source Serif 4; Public Sans | The demonstration only, until it has been measured on a cheap Android phone |
