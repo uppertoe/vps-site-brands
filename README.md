@@ -6,21 +6,52 @@ Backbar is a platform that lets small organisations run small, secure and inexpe
 
 A brand pack holds an organisation's colours, heading font, header motif,
 logo and icon, shared by its static sites (vps-static-site-template) and
-its apps (vps-app-template). This repository holds the kit's two packs, the
+its apps (vps-app-template). This repository holds the kit's starter and demonstration packs, the
 self-hosted fonts and the status colours. An organisation keeps its own pack
 in a repository of its own, which meets the contract in
 [CONTRACT.md](CONTRACT.md).
+
+Shared [design principles and review](design-docs/design-principles.md) guide
+[common elements](ui/COMMON.md), interface patterns and brand packs.
+[The structure decision](design-docs/label-structure.md) defines their boundaries;
+[the evidence notes](design-docs/design-evidence.md) distinguish published guidance,
+research and local conventions.
+
+[Creating and improving a design](design-docs/design-creation.md) covers adopting
+an existing design, creating a new one, changing global rules and reporting
+difficulties. [Illustration creation](design-docs/illustration-creation.md) defines
+how pack-specific artwork is briefed, reviewed and reused.
+
+The optional [engineering UI](ui/README.md) adds shared dashboard layout
+and presentation styles. Apps opt in explicitly and keep their own data,
+labels and state decisions.
 
 | Pack | Contract | Organisation | Headings and text | For |
 |---|---|---|---|---|
 | `neutral` | 1 | None: the default until a site or app names another pack | System fonts; Atkinson Hyperlegible Next | Any |
 | `example` | 1 | Example Organisation, a fictional organisation to copy from | Figtree; Atkinson Hyperlegible Next | Any |
-| `sailcloth` | 2 | South Bay Sailing Club, a fictional club | Unbounded; Atkinson Hyperlegible Next | Member apps |
+| `sailcloth` | 2 | South Bay Sailing Club, a fictional club | Source Sans 3; Atkinson Hyperlegible Next | Member apps |
 | `chartroom` | 2 | South Bay Sailing Club | IBM Plex Sans, with Plex Mono for codes | Staff apps |
-| `datasheet` | 2 | South Bay Sailing Club | Public Sans | Monitor and operator apps |
+| `helm` | 2 | South Bay Sailing Club | Atkinson Hyperlegible Next; IBM Plex Mono | Experimental instrument-panel candidate |
+| `drydock` | 2 | South Bay Sailing Club | Figtree; Atkinson Hyperlegible Next | Experimental drydock candidate |
+| `atlas` | 2 | South Bay Sailing Club | Source Serif 4; Source Sans 3 | Experimental editorial candidate |
 | `harbour-glass` | 2 | South Bay Sailing Club | Source Serif 4; Public Sans | The demonstration only, until it has been measured on a cheap Android phone |
 
-## Compatibility promise
+Drydock and Atlas are new experimental version-2 candidates. The six-style
+[collection brief](design-docs/pack-collection.md) records intent and review status.
+Run the [local comparison page](cmd/showcase/README.md) with `go run ./cmd/showcase`.
+The [adoption workflow](design-docs/adoption-and-feedback.md) separates organisation
+preferences, project choices, personal settings and upstream issue drafts.
+
+## Pack formats and design-stage changes
+
+The owner has explicitly chosen to avoid backward-compatibility obligations for
+this initial design trial. Helm, Drydock and Atlas are canonical names; the
+collection retains no Datasheet, Fieldwork or Folio aliases. Historical trial
+archives remain available for comparison, not as supported runtime variants.
+
+The existing pack format support below describes the implementation, not a
+promise to preserve experimental names or composition APIs during this trial.
 
 Version 2 of the contract is an option, never a requirement. A pack opts in
 by writing `contract: 2` in its `brand.yaml`; a pack without that line is a
@@ -35,7 +66,7 @@ version 1 pack, and version 1 stays fully supported.
   tests hold each template to that: the app template compares its generated
   `brand.css` and its rendered pages with the output from before version 2,
   byte for byte.
-- Dark mode, the native app structure, the new colour method and the four
+- Dark mode, the native app structure, the new colour method and the
   version 2 packs reach only a site or app that names a version 2 pack.
 - The RCH and MCH packs stay on version 1, light only, and look exactly as
   they did. They move to version 2 only if their owners choose to.

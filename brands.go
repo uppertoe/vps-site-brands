@@ -21,7 +21,7 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
-//go:embed brands status
+//go:embed brands status ui
 var files embed.FS
 
 // Info is a pack's brand.yaml as a version 1 pack writes it. For a
@@ -84,6 +84,7 @@ func Load(name string) (Info, error) {
 	return i, nil
 }
 
-// Files holds brands/<name>/…, brands/fonts/… and status/status.css. Serve
+// Files holds brands/<name>/…, brands/fonts/…, status/status.css and the
+// opt-in ui/common.css and ui/engineering.css stylesheets. Serve
 // it under one path, so that each brand.css finds ../fonts/fonts.css.
 func Files() fs.FS { return files }

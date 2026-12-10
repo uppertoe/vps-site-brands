@@ -66,7 +66,7 @@ func TestV2EachRule(t *testing.T) {
 		{"round layer", "  layer: 18", "  layer: 22", "nothing is rounded beyond a quarter of its height"},
 		{"corners do not nest", "  layer: 18", "  layer: 8", "so that corners nest"},
 		{"body font not vetted", "body: Atkinson Hyperlegible Next", "body: Unbounded", "vetted faces"},
-		{"heading not served", "heading: Unbounded", "heading: Comic Sans", "neither vps-site-brands nor this pack serves"},
+		{"heading not served", "heading: Source Sans 3", "heading: Comic Sans", "neither vps-site-brands nor this pack serves"},
 		{"figures", `figures: ""`, `figures: "Courier"`, "type.figures"},
 		{"body size", "body_size: 17", "body_size: 15", "from 16 to 19"},
 		{"thin headings", "heading_weight: 600", "heading_weight: 300", "type.heading_weight"},
@@ -75,7 +75,7 @@ func TestV2EachRule(t *testing.T) {
 		{"masthead", "navigation: top", "navigation: top\nmasthead: banner", `masthead is "banner"`},
 		{"muted contrast too high", "light_ground: 0.975", "light_ground: 0.975\n  muted_contrast: 9", "colour.muted_contrast"},
 		{"shapes on a member pack", "states: symbols", "states: shapes", "for operator packs"},
-		{"neutral too coloured", "neutral_chroma: 0.01", "neutral_chroma: 0.05", "colour.neutral_chroma"},
+		{"neutral too coloured", "neutral_chroma: 0.018", "neutral_chroma: 0.05", "colour.neutral_chroma"},
 		{"black dark ground", "light_ground: 0.975", "light_ground: 0.975\n  dark_ground: 0.1", "colour.dark_ground"},
 		{"two accents", `accents: ["#2b7a9b", "#2f855a", "#b5302a"]`, `accents: ["#2b7a9b", "#2f855a"]`, "must hold three"},
 		{"upper-case seed", `primary: "#1b3a6b"`, `primary: "#1B3A6B"`, "lower case"},
@@ -127,7 +127,7 @@ func TestV2MutedContrastAndMasthead(t *testing.T) {
 // A version 2 pack's brand.css is generated: a hand edit is refused.
 func TestV2HandEditedCSS(t *testing.T) {
 	m := v2Module(t)
-	edit(m, "brands/acme/brand.css", "--brand-ground: #f4f7fb;", "--brand-ground: #f4f7fc;")
+	edit(m, "brands/acme/brand.css", "--brand-ground: #fbf6ef;", "--brand-ground: #fbf6ee;")
 	got := contract.Module(m)
 	if len(got) == 0 || !strings.Contains(got[0].String(), "differs from what brand.yaml generates") {
 		t.Errorf("got %v", got)
