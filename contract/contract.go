@@ -381,7 +381,7 @@ func Pack(fsys fs.FS, name string) []Problem {
 		}
 	}
 
-	for _, f := range []string{"logo.svg", "logo-on-band.svg", "icon.svg"} {
+	for _, f := range append(append([]string{}, brands.Required[2:]...), brands.Optional...) {
 		if b, err := fs.ReadFile(fsys, f); err == nil {
 			for _, msg := range checkSVG(b, f == "icon.svg") {
 				add(f, "%s", msg)

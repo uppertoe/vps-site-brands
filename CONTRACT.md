@@ -164,7 +164,7 @@ A static site serves the pack's fonts from its own address, and an app
 copies the heading font into its own files, so no page fetches a font from
 another site and a Content-Security-Policy of `font-src 'self'` allows them.
 An app uses the pack's heading font only; its body text stays Atkinson
-Hyperlegible Next.
+Hyperlegible Next unless the app's own generator also copies the body font.
 
 ### The SVG files
 
@@ -237,12 +237,16 @@ colour:
   light_ground: 0.975       # optional, 0.95 to 1: the light page's OKLCH lightness
   light_surface_2: 0.95     # optional, 0.93 to 0.98
   dark_ground: 0.2          # optional, 0.17 to 0.24
+  dark_neutral_chroma: 0.03 # zero inherits neutral_chroma, positive values up to 0.05 override it
+  signals: true             # optional: add the signal tokens (see "Signal colours")
+  targets:                  # optional: colours the designers want, reported against only
+    dark_ground: "#0b1220"
   band: "#1b3a6b"           # optional: the light header band, if not the primary
   footer: band              # band or surface-2
 type:
   heading: Unbounded        # a face the kit serves or the pack ships
   body: Atkinson Hyperlegible Next   # one of the vetted faces below
-  figures: ""               # empty, or IBM Plex Mono for codes
+  figures: ""               # empty, or a vetted monospaced face (IBM Plex Mono)
   body_size: 17             # 16 to 19
   heading_weight: 600       # 500 to 800
   heading_tracking: -0.02   # -0.03 to 0, in em
@@ -276,9 +280,55 @@ default, is a bar in the pack's material. `band` keeps the pack's header
 band in apps, as its sites draw it: the band colour, the motif towards
 the right-hand end and the line beneath. A site always draws the band.
 
-The vetted body faces are Atkinson Hyperlegible Next, IBM Plex Sans, Public
-Sans and Source Sans 3. vps-site-brands serves each of them, with
-Unbounded, Source Serif 4, Figtree and IBM Plex Mono.
+`dark_neutral_chroma` is the chroma of dark mode's ground, surfaces and
+rules, so that light can stay near neutral while dark carries a colour such as
+navy. Zero and omission both use `neutral_chroma`. Positive values up to 0.05
+override it. The warm-hue cap on dark chroma still
+applies.
+
+### Version 2.1: optional additions
+
+Everything below is optional, and a version 2 pack that uses none of it
+generates the same `brand.css`, byte for byte, as before. The contract
+number stays 2.
+
+**Signal colours.** A dark fill keeps its chroma at or below 0.13, so that a
+large area does not glow. With `signals: true`, `brand.css` also holds
+`--brand-signal-highlight` and `--brand-signal-accent-1` to `-3`. In dark a
+signal may reach OKLCH chroma 0.18; in light each is deepened until it
+passes. Every signal reaches 3:1 on the ground and both surfaces, in both
+modes. A signal colours a thin mark and never a fill or text: chart lines, the
+focus ring, the current-place marker and a small state shape. Large areas,
+badges that carry words and any text keep the ordinary tokens.
+
+**Fonts are vetted by criteria.** A body face has equal-width digits by default
+or through the OpenType `tnum` feature, an x-height of at least 0.47 em, a 0 distinct from O and 1, l and I
+distinct from each other, an open licence (SIL OFL or similar) and a place to
+serve from, the kit or the pack's own fonts folder. A figures face is
+monospaced, with the same legibility and licence rules. The registry in
+package `contract` (`VettedFonts`) lists each vetted face with a note on how it
+meets the criteria; `type.body` and `type.figures` accept the faces it marks
+eligible. A body face registered with an exception for similar glyphs requires
+a separate vetted figures face.
+
+**Two more SVG files.** `mark.svg` is the mark alone, for small places such as
+an avatar, and `logo-dark.svg` is the logo for a dark ground. Both follow the
+rules of the other SVG files. A site or app that finds them in the pack uses
+them (`brands.Asset(pack, "mark.svg")`), and otherwise falls back to
+`logo.svg`, or `logo-on-band.svg` on a dark ground.
+
+**Targets and the drift report.** `colour.targets` maps a role to the hex the
+designers want, for example `dark_ground`, `dark_surface`, `light_ink` or
+`highlight_dark` (a mode, then a token name with its hyphens as underscores,
+in either order). `packgen` prints each derived colour's OKLab distance (times
+100) from its target and, beyond 2, names the limit or field behind the
+difference: the lightness field, a fixed step, a chroma cap or the neutral's
+hue. The report never fails a check and does not change a colour.
+
+**A project's own identity pack may live in the kit.** The kit holds packs
+for the platform's own use, such as `backbar`, which is Backbar's identity
+rather than a demonstration. An organisation that is not part of the
+platform keeps its pack in a repository of its own, as before.
 
 `go run github.com/uppertoe/vps-site-brands/cmd/packgen .` writes each
 version 2 pack's `brand.css`: every colour in light, every colour in dark
@@ -317,5 +367,7 @@ and the ratio.
    at the pack's density, a tag's at most 6 px, and the three radii nest.
 7. With `texture: edge`, the strip reaches 3:1 against its region, and ink
    and muted text on the region reach 4.5:1, in both modes.
-8. The body face is a vetted face, and every face named is served by the
-   kit or shipped by the pack.
+8. The body face is a vetted body face, the figures face a vetted figures
+   face, and every face named is served by the kit or shipped by the pack.
+9. With `signals: true`, every signal keeps 3:1 on the ground and both
+   surfaces in both modes, and no dark signal has chroma above 0.18.

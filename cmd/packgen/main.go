@@ -17,6 +17,7 @@ import (
 
 	brands "github.com/uppertoe/vps-site-brands"
 	"github.com/uppertoe/vps-site-brands/contract"
+	"github.com/uppertoe/vps-site-brands/tokens"
 )
 
 func main() {
@@ -49,6 +50,9 @@ func main() {
 			fail(err)
 		}
 		fmt.Printf("brands/%s/brand.css written.\n", n)
+		if r := contract.DriftReport(v); r != "" {
+			fmt.Printf("Drift from the targets in brands/%s/brand.yaml (OKLab distance x100; over %.0f is reported; nothing here fails):\n%s", n, tokens.DriftThreshold, r)
+		}
 	}
 	problems := contract.Module(os.DirFS(dir))
 	if isKit(dir) {

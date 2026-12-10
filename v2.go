@@ -28,12 +28,21 @@ type V2 struct {
 		Accents       []string `yaml:"accents"`
 		Neutral       string   `yaml:"neutral"`
 		NeutralChroma float64  `yaml:"neutral_chroma"`
-		MutedContrast float64  `yaml:"muted_contrast"`
-		LightGround   float64  `yaml:"light_ground"`
-		LightSurface2 float64  `yaml:"light_surface_2"`
-		DarkGround    float64  `yaml:"dark_ground"`
-		Band          string   `yaml:"band"`
-		Footer        string   `yaml:"footer"`
+		// DarkNeutralChroma is the neutral chroma of dark mode's ground,
+		// surfaces and rules; zero takes NeutralChroma.
+		DarkNeutralChroma float64 `yaml:"dark_neutral_chroma"`
+		// Signals asks for the signal tokens: thin-mark colours that may be
+		// more saturated than a fill.
+		Signals bool `yaml:"signals"`
+		// Targets are colours the pack's designers want, by role. They are
+		// only reported against, never enforced.
+		Targets       map[string]string `yaml:"targets"`
+		MutedContrast float64           `yaml:"muted_contrast"`
+		LightGround   float64           `yaml:"light_ground"`
+		LightSurface2 float64           `yaml:"light_surface_2"`
+		DarkGround    float64           `yaml:"dark_ground"`
+		Band          string            `yaml:"band"`
+		Footer        string            `yaml:"footer"`
 	} `yaml:"colour"`
 
 	Type struct {

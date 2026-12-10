@@ -32,6 +32,21 @@ var NonTextPairs = []Pair{
 	{"primary", "ground"}, {"danger", "surface"}, {"success", "surface"}, {"warning", "surface"},
 }
 
+// SignalPairs are the signal tokens' pairs: each signal keeps 3:1 against
+// the ground and both surfaces. A set without signal tokens has none.
+func SignalPairs(s Set) []Pair {
+	var out []Pair
+	for _, r := range Roles[1:] {
+		if s.Get("signal-"+r) == "" {
+			continue
+		}
+		for _, bg := range []string{"ground", "surface", "surface-2"} {
+			out = append(out, Pair{"signal-" + r, bg})
+		}
+	}
+	return out
+}
+
 // The floors.
 const (
 	MinText       = 4.5
@@ -79,6 +94,10 @@ func Pairs(th Theme) []Result {
 			out = append(out, Result{m.name, kind, p.Fg, p.Bg, fg, bg, Ratio(fg, bg), min, APCA(fg, bg)})
 		}
 		for _, p := range NonTextPairs {
+			fg, bg := m.set.Get(p.Fg), m.set.Get(p.Bg)
+			out = append(out, Result{m.name, "non-text", p.Fg, p.Bg, fg, bg, Ratio(fg, bg), MinNonText, 0})
+		}
+		for _, p := range SignalPairs(m.set) {
 			fg, bg := m.set.Get(p.Fg), m.set.Get(p.Bg)
 			out = append(out, Result{m.name, "non-text", p.Fg, p.Bg, fg, bg, Ratio(fg, bg), MinNonText, 0})
 		}
@@ -136,6 +155,13 @@ func Rules(th Theme, seeds Seeds) []string {
 	for _, r := range Roles {
 		if _, C, _ := LCH(d.Get(r)); C > 0.13 {
 			p = append(p, fmt.Sprintf("the dark %s fill %s has OKLCH chroma %.3f, above 0.13, and would glow", r, d.Get(r), C))
+		}
+	}
+	for _, r := range Roles[1:] {
+		if v := d.Get("signal-" + r); v != "" {
+			if _, C, _ := LCH(v); C > MaxSignalChroma+0.002 {
+				p = append(p, fmt.Sprintf("the dark signal-%s %s has OKLCH chroma %.3f, above %.2f", r, v, C, MaxSignalChroma))
+			}
 		}
 	}
 	for i, r := range Roles {
