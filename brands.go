@@ -5,7 +5,7 @@
 // own and meets the contract in CONTRACT.md, which package contract checks.
 //
 // A pack is a folder under brands/ with brand.yaml, brand.css, logo.svg,
-// logo-on-band.svg and icon.svg. status/status.css fixes the important and
+// logo-on-band.svg and icon.svg, and may add mark.svg and logo-dark.svg. status/status.css fixes the important and
 // emergency colours for every pack, so that no palette can make an
 // emergency look routine.
 package brands
@@ -42,6 +42,22 @@ type Info struct {
 
 // Required lists the files every pack holds.
 var Required = []string{"brand.yaml", "brand.css", "logo.svg", "logo-on-band.svg", "icon.svg"}
+
+// Optional lists the files a pack may hold: mark.svg, the mark alone, for
+// small places and avatars, and logo-dark.svg, the logo for a dark ground.
+// Each follows the same rules as the required SVG files.
+var Optional = []string{"mark.svg", "logo-dark.svg"}
+
+// Asset reads one of a pack's SVG files and reports whether the pack holds
+// it. The optional ones may be absent; a site or app then falls back to
+// logo.svg (or logo-on-band.svg on a dark ground).
+func Asset(pack, file string) ([]byte, bool) {
+	if !nameRe.MatchString(pack) || pack == "fonts" {
+		return nil, false
+	}
+	b, err := fs.ReadFile(files, path.Join("brands", pack, file))
+	return b, err == nil
+}
 
 var nameRe = regexp.MustCompile(`^[a-z][a-z0-9-]*$`)
 

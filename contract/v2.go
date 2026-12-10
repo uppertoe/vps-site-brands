@@ -17,13 +17,72 @@ import (
 // as before. The rules here come from the Backbar design documents
 // (principles.md, brand-pack-tokens.md and texture.md).
 
-// BodyFonts are the vetted body faces: open counters, clear figures and a
-// licence that allows self-hosting. vps-site-brands serves each of them.
-var BodyFonts = []string{"Atkinson Hyperlegible Next", "IBM Plex Sans", "Public Sans", "Source Sans 3"}
+// A face is vetted by criteria, not by a fixed list. A body face must have:
+//
+//  1. tabular figures (an OpenType tnum feature), so that columns of
+//     figures line up;
+//  2. an x-height of at least 0.47 em, so that small text stays legible;
+//  3. figures and letters that stay apart: 0 distinct from O, and 1, l and
+//     I distinct from each other, for any text a person reads character by
+//     character; and
+//  4. an open licence (SIL OFL or similar) that allows serving it from a
+//     website, and a place to serve it from: vps-site-brands, or the pack's
+//     own fonts folder.
+//
+// A figures face (type.figures) must be monospaced, which makes its figures
+// tabular, with 0 distinct from O and 1, l and I distinct, an x-height of at
+// least 0.48 em and the same licence and serving rules.
+//
+// Each registered face carries a note on how it meets the criteria. A face
+// that meets all but the third may be registered with that exception stated,
+// and then the pack must name a figures face, so that codes are never set in
+// it. Adding a face means adding a registry entry, a licence and a note.
+type VettedFont struct {
+	Family string
+	// Body and Figures say what the face is eligible for.
+	Body, Figures bool
+	// DistinctGlyphs is whether 0 and O, and 1, l and I, are told apart.
+	DistinctGlyphs bool
+	Note           string
+}
 
-// FigureFonts are the monospaced faces a pack may use for codes a person
-// reads character by character.
-var FigureFonts = []string{"IBM Plex Mono"}
+// VettedFonts is the registry.
+var VettedFonts = []VettedFont{
+	{Family: "Atkinson Hyperlegible Next", Body: true, DistinctGlyphs: true, Note: "Designed for legibility, so every glyph is distinct. Tnum is present in the vendored file, x-height 0.50 em, OFL."},
+	{Family: "IBM Plex Sans", Body: true, DistinctGlyphs: true, Note: "Registered before these criteria were written. X-height 0.52 em and OFL are checked on the vendored file; its Latin subset carries no tnum feature, which is not a problem for the figures face a dashboard sets numbers in."},
+	{Family: "Public Sans", Body: true, DistinctGlyphs: true, Note: "Registered before these criteria were written. Tnum is present in the vendored file, x-height 0.52 em, OFL."},
+	{Family: "Source Sans 3", Body: true, DistinctGlyphs: true, Note: "Registered before these criteria were written. X-height 0.48 em and OFL are checked on the vendored file; its Latin subset carries no tnum feature."},
+	{Family: "Instrument Sans", Body: true, DistinctGlyphs: false, Note: "Tnum is present in the vendored file, x-height 0.51 em, OFL. Exception: its capital I and lower-case l are near-identical bars and its 0 is only a narrower O, so a pack that uses it for body text must name a figures face for codes and figures."},
+	{Family: "IBM Plex Mono", Figures: true, DistinctGlyphs: true, Note: "Monospaced, so figures are tabular; x-height 0.52 em, OFL; the zero is dotted and I and l carry serifs, which is how it keeps them apart."},
+	{Family: "JetBrains Mono", Figures: true, DistinctGlyphs: true, Note: "Monospaced, so figures are tabular; x-height 0.55 em, OFL; the zero is slashed and I and l carry distinct serifs and tails, as the specimen shows."},
+}
+
+// BodyFonts are the faces eligible for body text.
+var BodyFonts = fontsWhere(func(f VettedFont) bool { return f.Body })
+
+// FigureFonts are the monospaced faces a pack may use for codes and figures
+// a person reads character by character.
+var FigureFonts = fontsWhere(func(f VettedFont) bool { return f.Figures })
+
+func fontsWhere(keep func(VettedFont) bool) []string {
+	var out []string
+	for _, f := range VettedFonts {
+		if keep(f) {
+			out = append(out, f.Family)
+		}
+	}
+	return out
+}
+
+// Vetted is the registry entry for a family, if it has one.
+func Vetted(family string) (VettedFont, bool) {
+	for _, f := range VettedFonts {
+		if f.Family == family {
+			return f, true
+		}
+	}
+	return VettedFont{}, false
+}
 
 // The keyword choices a version 2 pack makes. Each switches a short, fixed
 // block of rules that the templates ship; a pack cannot add rules of its
@@ -57,7 +116,7 @@ const MaxLayerRadius = 18
 // colour method.
 func Seeds(v brands.V2) tokens.Seeds {
 	s := tokens.Seeds{
-		Neutral: v.Colour.Neutral, NeutralChroma: v.Colour.NeutralChroma,
+		Neutral: v.Colour.Neutral, NeutralChroma: v.Colour.NeutralChroma, DarkNeutralChroma: v.Colour.DarkNeutralChroma, Signals: v.Colour.Signals,
 		LightGround: v.Colour.LightGround, LightSurface2: v.Colour.LightSurface2, DarkGround: v.Colour.DarkGround,
 		Band: v.Colour.Band, FooterSurface: v.Colour.Footer == "surface-2", MutedContrast: v.Colour.MutedContrast,
 	}
@@ -165,6 +224,12 @@ func checkV2(v brands.V2, name string, ownFonts []FontFace) []Problem {
 		oneOf("colour.footer", c.Footer, Footers)
 	}
 	inRange("colour.neutral_chroma", c.NeutralChroma, 0, 0.02, false)
+	inRange("colour.dark_neutral_chroma", c.DarkNeutralChroma, 0, 0.05, true)
+	for role, h := range c.Targets {
+		if !hexRe.MatchString(h) {
+			add("colour.targets.%s is %q. It must be #rrggbb in lower case.", role, h)
+		}
+	}
 	inRange("colour.muted_contrast", c.MutedContrast, 5, 7.5, true)
 	inRange("colour.light_ground", c.LightGround, 0.95, 1, true)
 	inRange("colour.light_surface_2", c.LightSurface2, 0.93, 0.98, true)
@@ -180,6 +245,9 @@ func checkV2(v brands.V2, name string, ownFonts []FontFace) []Problem {
 	}
 	if t.Heading != "" && !own && !contains(HeadingFonts(), t.Heading) {
 		add("type.heading is %q, which neither vps-site-brands nor this pack serves. Use one of %s, or ship the font in the pack's fonts folder.", t.Heading, strings.Join(HeadingFonts(), ", "))
+	}
+	if f, ok := Vetted(t.Body); ok && !f.DistinctGlyphs && t.Figures == "" {
+		add("type.body is %q, which does not tell 0 from O or l from I. A pack that uses it must name a figures face (type.figures), one of %s.", t.Body, strings.Join(FigureFonts, ", "))
 	}
 	if t.Figures != "" && !contains(FigureFonts, t.Figures) {
 		add("type.figures is %q. It must be empty or one of %s.", t.Figures, strings.Join(FigureFonts, ", "))
@@ -404,4 +472,14 @@ func V2Packs(fsys fs.FS) []string {
 	}
 	sort.Strings(out)
 	return out
+}
+
+// DriftReport compares a pack's colour.targets with the colours it derives,
+// and returns the report as text, or "" when the pack sets no targets. It
+// is information for the pack's designers and never a check.
+func DriftReport(v brands.V2) string {
+	if len(v.Colour.Targets) == 0 {
+		return ""
+	}
+	return tokens.DriftReport(tokens.Drift(tokens.Derive(Seeds(v)), v.Colour.Targets))
 }

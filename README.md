@@ -7,7 +7,7 @@ Backbar is a platform that lets small organisations run small, secure and inexpe
 A brand pack holds an organisation's colours, heading font, header motif,
 logo and icon, shared by its static sites (vps-static-site-template) and
 its apps (vps-app-template). This repository holds the kit's starter and demonstration packs, the
-self-hosted fonts and the status colours. An organisation keeps its own pack
+platform's own identity pack (`backbar`, once added), the self-hosted fonts and the status colours. An organisation keeps its own pack
 in a repository of its own, which meets the contract in
 [CONTRACT.md](CONTRACT.md).
 
@@ -99,7 +99,9 @@ device into dark mode only on a version 2 pack, unless the pack sets
 Follow [CONTRACT.md](CONTRACT.md): copy `brands/example/` into a new
 repository, set the colours and logos, and run the contract test. The pack
 needs no change to this repository. An organisation's real logo goes in
-only with that organisation's permission.
+only with that organisation's permission. A project's own identity, such
+as Backbar's, may instead live in the kit; CONTRACT.md says how it differs
+from the fictional packs.
 
 ## Version 2 packs
 
@@ -108,7 +110,8 @@ a neutral hue, the heading, body and figure faces, its corners, its
 density, its motion, its material (`layers`, `glass`, `paper` or `sheet`),
 its navigation on wide screens, whether apps keep its header band
 (`masthead`), how far muted text stands from the floor
-(`muted_contrast`), its texture (`none`, or `edge` for the edge
+(`muted_contrast`), optionally a dark neutral chroma, signal colours for
+thin marks and design targets reported as drift (CONTRACT.md, "Version 2.1"), its texture (`none`, or `edge` for the edge
 strip) and how it marks states. Every colour in light and in dark is
 derived from the seeds in OKLCH (package `tokens`), and `brand.css` is
 generated from `brand.yaml`:

@@ -11,6 +11,11 @@ var Status = []struct{ Name, Hex string }{
 	{"success", "#1f7a4d"}, {"warning", "#a86a00"}, {"danger", "#b3261e"},
 }
 
+// MaxSignalChroma is the most OKLCH chroma a signal token may have in dark
+// mode. A dark fill stays at 0.13 so that a large area does not glow; a
+// signal colours only a thin mark, which can carry the seed's full colour.
+const MaxSignalChroma = 0.18
+
 // Seeds are what a pack declares about colour. Every token in both modes is
 // derived from them.
 type Seeds struct {
@@ -21,6 +26,13 @@ type Seeds struct {
 	// 0.02) is how strongly.
 	Neutral       string
 	NeutralChroma float64
+	// DarkNeutralChroma is the neutral chroma dark mode's ground, surfaces
+	// and rules use (0 to 0.05). Zero takes NeutralChroma, so a pack that
+	// does not set it derives exactly what it always has.
+	DarkNeutralChroma float64
+	// Signals adds the signal tokens: thin-mark colours for the highlight
+	// and the three accents, with chroma up to MaxSignalChroma in dark.
+	Signals bool
 	// LightGround and LightSurface2 are the OKLCH lightness of the light
 	// page and of the second surface; DarkGround that of the dark page.
 	// Zero takes the defaults: 0.985, 0.965 and 0.20.
@@ -137,6 +149,14 @@ func Derive(p Seeds) Theme {
 		t.put("footer", g("band"))
 	}
 	t.put("on-footer", whiteOr(g("footer"), g("ink")))
+	if p.Signals {
+		for _, r := range Roles[1:] {
+			L0, C0, _ := LCH(seeds[r])
+			t.put("signal-"+r, solve(seeds[r], math.Min(L0, 0.75), C0, func(c string) bool {
+				return allAtLeast(c, []string{g("ground"), g("surface"), g("surface-2")}, 3.05)
+			}, -0.01))
+		}
+	}
 	t.put("focus", g("ink"))
 	t.put("focus-halo", g("highlight"))
 	t.put("shadow", g("ink"))
@@ -147,6 +167,9 @@ func Derive(p Seeds) Theme {
 	gr := or(p.DarkGround, 0.2)
 	// Warm neutrals (hue 20 to 100) read as brown at low lightness, so
 	// their dark chroma is capped harder.
+	if p.DarkNeutralChroma > 0 {
+		nc = p.DarkNeutralChroma
+	}
 	if _, _, nh := LCH(nseed); nh >= 20 && nh <= 100 {
 		nc = math.Min(nc, 0.005)
 	}
@@ -190,6 +213,14 @@ func Derive(p Seeds) Theme {
 	d.put("on-band", dg("ink"))
 	d.put("footer", dg("surface"))
 	d.put("on-footer", dg("ink"))
+	if p.Signals {
+		for _, r := range Roles[1:] {
+			L0, C0, _ := LCH(seeds[r])
+			d.put("signal-"+r, solve(seeds[r], L0, math.Min(C0, MaxSignalChroma), func(c string) bool {
+				return allAtLeast(c, []string{dg("ground"), dg("surface"), dg("surface-2")}, 3.05)
+			}, 0.01))
+		}
+	}
 	d.put("focus", dg("ink"))
 	d.put("focus-halo", dg("highlight"))
 	d.put("shadow", Tone(nseed, 0.1, nc))
