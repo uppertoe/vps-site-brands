@@ -113,27 +113,32 @@ func TestTargetsReportAndNeverFail(t *testing.T) {
 }
 
 func TestFigureAndBodyFontRegistry(t *testing.T) {
-	if f, ok := contract.Vetted("Instrument Sans"); !ok || !f.Body || f.Figures {
-		t.Errorf("Instrument Sans is %+v", f)
+	if f, ok := contract.Vetted("Atkinson Hyperlegible Next"); !ok || !f.Body || f.Figures {
+		t.Errorf("Atkinson Hyperlegible Next is %+v", f)
 	}
-	if f, ok := contract.Vetted("JetBrains Mono"); !ok || !f.Figures || f.Body {
-		t.Errorf("JetBrains Mono is %+v", f)
+	if f, ok := contract.Vetted("IBM Plex Mono"); !ok || !f.Figures || f.Body {
+		t.Errorf("IBM Plex Mono is %+v", f)
 	}
 	for _, f := range contract.VettedFonts {
 		if f.Note == "" {
 			t.Errorf("%s has no note on how it meets the criteria", f.Family)
 		}
 	}
-	// A body face that does not tell 0 from O needs a figures face.
+	// Exercise the exception policy with a test-only registration. The
+	// shipped packs use body faces whose glyphs are distinct.
+	original, originalBodies := contract.VettedFonts, contract.BodyFonts
+	t.Cleanup(func() { contract.VettedFonts, contract.BodyFonts = original, originalBodies })
+	contract.VettedFonts = append(append([]contract.VettedFont{}, original...), contract.VettedFont{Family: "Fixture Sans", Body: true})
+	contract.BodyFonts = append(append([]string{}, originalBodies...), "Fixture Sans")
 	m := v2Module(t)
-	edit(m, "brands/acme/brand.yaml", "body: Atkinson Hyperlegible Next", "body: Instrument Sans")
+	edit(m, "brands/acme/brand.yaml", "body: Atkinson Hyperlegible Next", "body: Fixture Sans")
 	regenerate(t, m)
 	var all []string
 	for _, p := range contract.Module(m) {
 		all = append(all, p.String())
 	}
 	if !strings.Contains(strings.Join(all, "\n"), "must name a figures face") {
-		t.Errorf("Instrument Sans without a figures face passed: %v", all)
+		t.Errorf("A body face with ambiguous glyphs and no figures face passed: %v", all)
 	}
 }
 

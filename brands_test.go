@@ -1,7 +1,9 @@
 package brands_test
 
 import (
+	"bytes"
 	"crypto/sha256"
+	"errors"
 	"fmt"
 	"io/fs"
 	"os"
@@ -85,6 +87,27 @@ func TestStatus(t *testing.T) {
 		}
 		if c := contract.Contrast(fg, bg); c < contract.MinText {
 			t.Errorf("status: --%s %s on --%s %s is %.2f:1", pair[0], fg, pair[1], bg, c)
+		}
+	}
+}
+
+func TestAsset(t *testing.T) {
+	for _, pack := range brands.Names() {
+		for _, name := range []string{"logo.svg", "logo-on-band.svg", "icon.svg", "mark.svg", "logo-dark.svg"} {
+			want, err := fs.ReadFile(brands.Files(), "brands/"+pack+"/"+name)
+			absentOptional := (name == "mark.svg" || name == "logo-dark.svg") && errors.Is(err, fs.ErrNotExist)
+			if err != nil && !absentOptional {
+				t.Fatal(err)
+			}
+			got, ok := brands.Asset(pack, name)
+			if ok != (err == nil) || !bytes.Equal(got, want) {
+				t.Errorf("Asset(%q, %q) returned the wrong content or presence", pack, name)
+			}
+		}
+	}
+	for _, name := range []string{"brand.css", "art/logo.svg", "badge.svg"} {
+		if got, ok := brands.Asset("neutral", name); ok || got != nil {
+			t.Errorf("Asset accepted undeclared name %q", name)
 		}
 	}
 }

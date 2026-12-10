@@ -237,7 +237,7 @@ colour:
   light_ground: 0.975       # optional, 0.95 to 1: the light page's OKLCH lightness
   light_surface_2: 0.95     # optional, 0.93 to 0.98
   dark_ground: 0.2          # optional, 0.17 to 0.24
-  dark_neutral_chroma: 0.03 # optional, 0 to 0.05: the neutral chroma of dark mode alone
+  dark_neutral_chroma: 0.03 # zero inherits neutral_chroma, positive values up to 0.05 override it
   signals: true             # optional: add the signal tokens (see "Signal colours")
   targets:                  # optional: colours the designers want, reported against only
     dark_ground: "#0b1220"
@@ -246,7 +246,7 @@ colour:
 type:
   heading: Unbounded        # a face the kit serves or the pack ships
   body: Atkinson Hyperlegible Next   # one of the vetted faces below
-  figures: ""               # empty, or a vetted monospaced face (IBM Plex Mono, JetBrains Mono)
+  figures: ""               # empty, or a vetted monospaced face (IBM Plex Mono)
   body_size: 17             # 16 to 19
   heading_weight: 600       # 500 to 800
   heading_tracking: -0.02   # -0.03 to 0, in em
@@ -282,8 +282,8 @@ the right-hand end and the line beneath. A site always draws the band.
 
 `dark_neutral_chroma` is the chroma of dark mode's ground, surfaces and
 rules, so that light can stay near neutral while dark carries a colour such as
-navy. Without it, dark takes `neutral_chroma`, and the pack's colours are
-exactly what they would have been. The warm-hue cap on dark chroma still
+navy. Zero and omission both use `neutral_chroma`. Positive values up to 0.05
+override it. The warm-hue cap on dark chroma still
 applies.
 
 ### Version 2.1: optional additions
@@ -301,16 +301,15 @@ modes. A signal colours a thin mark and never a fill or text: chart lines, the
 focus ring, the current-place marker and a small state shape. Large areas,
 badges that carry words and any text keep the ordinary tokens.
 
-**Fonts are vetted by criteria.** A body face has tabular figures (a `tnum`
-feature), an x-height of at least 0.47 em, a 0 distinct from O and 1, l and I
+**Fonts are vetted by criteria.** A body face has equal-width digits by default
+or through the OpenType `tnum` feature, an x-height of at least 0.47 em, a 0 distinct from O and 1, l and I
 distinct from each other, an open licence (SIL OFL or similar) and a place to
 serve from, the kit or the pack's own fonts folder. A figures face is
 monospaced, with the same legibility and licence rules. The registry in
 package `contract` (`VettedFonts`) lists each vetted face with a note on how it
 meets the criteria; `type.body` and `type.figures` accept the faces it marks
-eligible. Instrument Sans is body-eligible with one stated exception: its
-capital I and lower-case l are near-identical, so a pack that uses it for
-body text must also name a figures face. JetBrains Mono is figures-eligible.
+eligible. A body face registered with an exception for similar glyphs requires
+a separate vetted figures face.
 
 **Two more SVG files.** `mark.svg` is the mark alone, for small places such as
 an avatar, and `logo-dark.svg` is the logo for a dark ground. Both follow the
