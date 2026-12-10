@@ -78,9 +78,10 @@ Drydock current-step mismatch; both were corrected. The selected booking date
 and instrument page also now have explicit accessible states. Review of all
 twelve phone screens found no remaining design-review blockers.
 
-Browser checks and independent review support another owner comparison. They
-do not demonstrate recognition or task success with representative people, and
-the owner has not yet accepted this redesign.
+At this point, browser checks and independent review supported another owner
+comparison. They did not demonstrate recognition or task success with
+representative people. The later owner acceptance is recorded at the top of
+this page.
 
 ## Repeatable acceptance loop
 

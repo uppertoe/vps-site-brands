@@ -44,9 +44,10 @@ texture, and every colour in light and in dark is derived from the seeds,
 so that dark mode reads as well as light. Its `brand.css` is generated from
 `brand.yaml` and still sets every name a version 1 pack sets. A pack that
 does not opt in stays on version 1 and looks exactly as it did. The kit
-holds six version-2 design candidates: Sailcloth, Chartroom, Helm, Harbour
+holds six version-2 designs: Sailcloth, Chartroom, Helm, Harbour
 Glass, Drydock and Atlas. See [the collection brief](pack-collection.md) for their
-review status; the two new candidates are not accepted releases.
+visual acceptance and the limits of consumer support. Pin a tagged release when
+adopting a pack.
 
 ## The status colours
 

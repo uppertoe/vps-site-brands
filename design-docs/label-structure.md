@@ -7,8 +7,9 @@ lastmod: 2026-12-10
 
 # Shared design and brand packs
 
-Status: owner-approved direction, implemented as an unreleased candidate. This
-first extraction has one app consumer, Monitor, and a local six-language
+Status: owner-approved direction and visual designs, with release and consumer
+adoption tracked separately. This first extraction has one app consumer under
+integration, Monitor, and a local six-language
 showcase. The showcase now exercises experimental overview/detail compositions;
 it does not establish compatibility between every pack and every app pattern.
 
@@ -76,8 +77,8 @@ introduced or claimed to work here.
 
 Consumers copy `ui/common.css` and `ui/engineering.css` from the same pinned Label
 release, serve both locally and load them after their app CSS, in that order.
-The stylesheet pair is still unreleased; Monitor's earlier single-file preview
-must regenerate both assets and add the common stylesheet link. Its existing
+An app moving from the earlier single-file preview must regenerate both assets
+and add the common stylesheet link. Its existing
 `bb-engineering` markup continues to work. A standalone shared-element example
 opts in with `bb-ui` and needs only `common.css` plus its semantic brand tokens.
 
