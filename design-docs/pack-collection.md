@@ -38,7 +38,7 @@ the original names so the evidence remains reproducible. Helm replaces Datasheet
 
 ## First iteration
 
-The [local showcase](../cmd/showcase/README.md) initially applied all six to the same sample
+The [local showcase](https://github.com/uppertoe/vps-site-brands/blob/main/cmd/showcase/README.md) initially applied all six to the same sample
 workspace. Its shared foundation is separate from its trial composition. The
 first independent review identified an undefined text-on-primary token, a
 misleading note-retention promise without JavaScript, and a fixed current-section
