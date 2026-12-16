@@ -85,7 +85,7 @@ opts in with `bb-ui` and needs only `common.css` plus its semantic brand tokens.
 The namespace uses `:is(.bb-ui, .bb-engineering)` to preserve the earlier selector
 specificity while sharing the rules. Do not nest or combine different opt-in
 roots; scope a page once. Component markup and token requirements are documented
-in [the shared-elements guide](../ui/COMMON.md).
+in [the shared-elements guide](https://github.com/uppertoe/vps-site-brands/blob/main/ui/COMMON.md).
 
 ## Obligations, verification and reversal
 

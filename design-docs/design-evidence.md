@@ -23,7 +23,7 @@ records Label's interpretation. No source validates the complete Backbar design.
 | [W3C: understanding text spacing](https://www.w3.org/WAI/WCAG22/Understanding/text-spacing.html) | Informative explanation of WCAG SC 1.4.12 and its user-override values | Test resilience to changed text spacing. Do not mistake those values for mandatory author defaults. |
 
 Material layout, Apple's materials guidance and Grafana's dashboard guidance also
-informed the initial engineering preview; links remain in [its guide](../ui/README.md).
+informed the initial engineering preview; links remain in [its guide](https://github.com/uppertoe/vps-site-brands/blob/main/ui/README.md).
 They are design references, not evidence that a particular Backbar implementation
 is faster, easier to use or accessible.
 
